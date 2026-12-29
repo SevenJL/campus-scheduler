@@ -11,8 +11,8 @@ body:
     id: environment
     attributes:
       label: 版本与运行环境
-      description: 请填写版本号或提交编号、操作系统，以及使用桌面端还是命令行。
-      placeholder: "0.2.0，Windows 11，桌面端"
+      description: 请填写版本号或提交编号、操作系统，以及使用桌面端、联网工作区还是命令行。
+      placeholder: "0.6.0，Windows 11，学校工作区"
     validations:
       required: true
   - type: textarea

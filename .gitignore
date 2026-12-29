@@ -1,7 +1,12 @@
 /target/
-/gen/
-/dist/
-/node_modules/
+/apps/server/server
+*.test
+gen/
+dist/
+node_modules/
+*.tsbuildinfo
+playwright-report/
+test-results/
 /.idea/
 /.vscode/
 .DS_Store
@@ -33,6 +38,8 @@ Thumbs.db
 *.sqlite3
 *.sqlite3-*
 *.csv
+!/examples/students/humanities.csv
+!/examples/students/data.csv
 *.xlsx
 *.xls
 /排课配置*.json

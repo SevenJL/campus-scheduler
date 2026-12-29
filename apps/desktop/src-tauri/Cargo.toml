@@ -1,0 +1,28 @@
+[package]
+name = "campus-scheduler"
+description = "Campus Scheduler desktop application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+publish.workspace = true
+default-run = "campus-scheduler"
+keywords = ["scheduling", "timetabling", "education", "tauri"]
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+scheduler-core.workspace = true
+scheduler-storage.workspace = true
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

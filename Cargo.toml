@@ -1,38 +1,38 @@
-[package]
-name = "campus-scheduler"
-version = "0.2.0"
+[workspace]
+resolver = "3"
+members = [
+    "crates/scheduler-core",
+    "crates/scheduler-cli",
+    "crates/scheduler-storage",
+    "apps/desktop/src-tauri",
+]
+# The default build has no dependency on Tauri or a compiled web client.
+default-members = [
+    "crates/scheduler-core",
+    "crates/scheduler-cli",
+    "crates/scheduler-storage",
+]
+
+[workspace.package]
+version = "0.6.0"
 edition = "2024"
-description = "University course timetabling with instructor preferences, walking times and scoped scheduling rules"
 license = "MIT"
 repository = "https://github.com/SevenJL/campus-scheduler"
 readme = "README.md"
-keywords = ["scheduling", "timetabling", "education", "tauri"]
 publish = false
-default-run = "campus-scheduler"
 
-[features]
-default = ["desktop"]
-desktop = ["dep:tauri", "dep:tauri-build", "dep:sqlx"]
-
-[dependencies]
+[workspace.dependencies]
+scheduler-core = { path = "crates/scheduler-core" }
+scheduler-storage = { path = "crates/scheduler-storage" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rand = "0.9"
-sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite"], optional = true }
-tauri = { version = "2", features = ["custom-protocol"], optional = true }
-
-[build-dependencies]
-tauri-build = { version = "2", optional = true }
-
-[[bin]]
-name = "campus-scheduler"
-path = "src/main.rs"
-required-features = ["desktop"]
+tokio = { version = "1", features = ["rt"] }
 
 [profile.dev]
 debug = 0
 
-[profile.dev.package.campus-scheduler]
+[profile.dev.package.scheduler-core]
 opt-level = 2
 
 [profile.release]

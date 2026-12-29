@@ -236,14 +236,15 @@ dependencies = [
 
 [[package]]
 name = "campus-scheduler"
-version = "0.2.0"
+version = "0.6.0"
 dependencies = [
- "rand",
+ "scheduler-core",
+ "scheduler-storage",
  "serde",
  "serde_json",
- "sqlx",
  "tauri",
  "tauri-build",
+ "tokio",
 ]
 
 [[package]]
@@ -2448,6 +2449,36 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
+]
+
+[[package]]
+name = "scheduler-cli"
+version = "0.6.0"
+dependencies = [
+ "scheduler-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "scheduler-core"
+version = "0.6.0"
+dependencies = [
+ "rand",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "scheduler-storage"
+version = "0.6.0"
+dependencies = [
+ "rand",
+ "scheduler-core",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
 ]
 
 [[package]]

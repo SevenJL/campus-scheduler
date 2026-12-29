@@ -1,0 +1,19 @@
+{
+  "name": "campus-scheduler-workspace",
+  "version": "0.6.0",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "pnpm --filter @campus/desktop dev",
+    "build": "pnpm --filter @campus/web build",
+    "build:desktop": "pnpm build && cargo build --locked --release -p campus-scheduler",
+    "build:server": "pnpm build && cargo build --locked --release -p scheduler-cli && go -C apps/server build -o ../../target/release/campus-server.exe .",
+    "server:local": "pwsh -NoProfile -File scripts/local-server.ps1",
+    "test:server": "pwsh -NoProfile -File scripts/local-server.ps1 -Check",
+    "test:enrollment": "cargo build --locked --release -p scheduler-cli && node --test tests/enrollment-scale.test.mjs",
+    "typecheck": "pnpm --filter @campus/web typecheck",
+    "test:ui": "pnpm build && cargo build --locked --release -p campus-scheduler --example ipc_test && node --test tests/desktop.test.mjs"
+  },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}

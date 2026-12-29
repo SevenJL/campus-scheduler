@@ -1,0 +1,79 @@
+.online .account-name, .team-bar .account-name {
+  margin-left: auto; color: #525b76; font-size: 13px; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden; max-width: min(36vw, 380px);
+}
+.online input, .online select {
+  background: white; border: 1px solid #dce0e9; border-radius: 8px;
+  min-width: 0; width: 100%; height: 40px; padding: 0 12px;
+}
+.online input:disabled, .online select:disabled { background: #f7f7fa; color: var(--muted) }
+.online label { display: grid; gap: 7px; font-weight: 500; font-size: 13px; min-width: 0 }
+.online [role=alert] { color: #9f3140; background: #fff1f3 }
+.online [role=status] { color: #146454; background: #e3f7f0 }
+.online [role=alert], .online [role=status] { padding: 10px 14px; border-radius: 9px; overflow-wrap: anywhere }
+.online button:not(.link) { height: 40px }
+.login-screen {
+  display: grid; place-content: center; padding: 28px 16px; min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 0%, #e7e7fe, transparent 64%);
+}
+.login-card {
+  display: grid; gap: 19px; width: min(405px, calc(100vw - 32px)); padding: clamp(21px, 5vw, 36px);
+  box-shadow: 0 14px 60px #3134640c;
+}
+.login-card h2 { margin: 8px 0 4px }
+.login-card button.primary { margin-top: 4px; height: 43px }
+.server-note { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; overflow-wrap: anywhere }
+.server-note span { margin-right: 6px }
+.server-note p { margin-top: 5px; font-size: 12px }
+
+.board { display: grid; max-width: 510px; margin: auto; gap: 16px; padding: clamp(16px, 5vh, 54px) 18px }
+.board.admin { max-width: 980px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.board .heading, .board > p, .board .members { grid-column: 1 / -1 }
+.board h2 { font-size: 21px }
+.board h3 { display: flex; align-items: center; margin: 0; gap: 8px; font-size: 16px; overflow-wrap: anywhere }
+.board h3 svg { color: var(--accent); width: 19px; height: 19px }
+.board section { display: flex; flex-direction: column; gap: 18px; padding: 24px }
+.board section p { overflow-wrap: anywhere }
+.board .heading button { background: transparent }
+.board .row { align-items: end }
+.board .row label { flex: 1 }
+.board-actions { margin-top: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 10px }
+#joint { color: var(--accent); background: #f5f4ff; border-color: #d9d6fb }
+#joint:enabled:hover { background: #eae8ff }
+.new-user { display: grid; grid-template-columns: 2fr 2fr 1fr auto; gap: 10px; align-items: end }
+.members ul { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none }
+.members ul:empty { display: none }
+.members li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+.members li strong { margin-right: auto; font-weight: 500 }
+.online .members li button { height: 32px; font-size: 13px }
+.members li span { flex: none; color: var(--muted); font-size: 13px }
+
+.team-bar {
+  background: #eeeffb; display: flex; gap: 14px; padding: 4px calc(var(--gap) * 1.35);
+  align-items: center; min-height: 40px;
+}
+.team-bar button { background: transparent; border: none; height: 32px; font-size: 13px; color: #36397b; padding: 0 6px }
+.team-bar #workspaceBtn { max-width: 45vw; min-width: 0 }
+.team-bar #workspaceBtn span { overflow: hidden; text-overflow: ellipsis }
+.team-bar ~ main { min-height: calc(100dvh - var(--head) - 40px) }
+#sampleNotice { color: #844208; font-size: 13px; font-weight: 500 }
+@media (min-width: 981px) and (max-height: 800px) {
+  .team-bar ~ main aside section { gap: 11px; padding-block: 14px }
+  .board { padding-block: 20px }
+  .board section { gap: 14px; padding: 20px }
+}
+@media (max-width: 830px) {
+  .board.admin { grid-template-columns: minmax(0, 1fr) }
+  .new-user { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .team-bar { display: grid; padding: 5px 10px; grid-template-columns: minmax(0, 1fr) auto; gap: 5px }
+  .team-bar #workspaceBtn { max-width: 100%; justify-self: start }
+  .team-bar #logout { grid-column: 2; grid-row: 1 }
+  .team-bar .account-name { max-width: 100%; margin-left: 6px }
+  #sampleNotice { padding-left: 6px; order: 2; grid-column: 1 / -1 }
+  .online header { gap: 8px }
+}
+@media (max-width: 500px) {
+  .board section { padding: 18px }
+  .new-user { grid-template-columns: 1fr }
+  .online .account-name { max-width: 100%; flex: 1 }
+}

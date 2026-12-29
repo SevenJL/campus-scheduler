@@ -1,0 +1,131 @@
+.joint header h1 { font-size: 17px; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.joint .joint-content {
+  max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap); padding: 24px calc(var(--gap) * 1.35); overflow-wrap: anywhere;
+}
+.joint-actions, .joint-actions h2, .joint-toggle, .joint-pass, #jointProtected, #jointSaved,
+.joint-pending, .joint-conflict, .joint-filters { display: flex; align-items: center; gap: 10px }
+.joint-actions, .joint-toggle, .joint-pass { flex-wrap: wrap }
+.joint-actions h2 { font-size: 21px }
+.joint-actions h2 svg { color: var(--accent); width: 22px; height: 22px }
+#jointRefresh { margin-left: auto }
+.online .joint-optimization { display: flex; align-items: center; cursor: pointer; padding: 8px 4px; gap: 6px }
+.online #jointOptimize { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer }
+#jointProtected, .joint-pass { color: #166753; font-size: 13px }
+#jointProtected { gap: 5px; padding: 5px 10px; border-radius: 20px; background: #dff4ec }
+.joint .joint-policy { margin-top: -10px }
+.joint-pass { gap: 6px; font-weight: 600 }
+.joint-pass span { font-weight: 400; margin-left: 8px; color: var(--muted) }
+.joint .joint-content > [role], .joint-conflict, .joint-hint { padding: 12px 16px; border-radius: 10px }
+.joint .joint-content > .joint-pending { background: #ebebff; color: #4137ae }
+.joint-hint { color: #43516d; background: #e9eef7 }
+.joint-conflict { align-items: flex-start; background: #fff1db; color: #874910; border: 1px solid #f7ddb9 }
+.joint-conflict svg { margin-top: 2px }
+.joint-conflict p { margin-top: 2px; color: inherit; white-space: pre-line }
+.joint-toggle { justify-content: space-between }
+.joint .segmented button { height: 32px }
+.joint-overview dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 16px 10px; gap: 0 }
+.joint-overview dl div { padding: 0 clamp(12px, 1.5vw, 28px) }
+.joint-overview dl div + div { border-left: 1px solid var(--line) }
+#jointStudentMetrics { border-top: 1px solid var(--line); padding-block: 12px; background: #f9faff }
+#jointStudentMetrics dd { text-align: left; margin-top: 2px }
+#jointMetrics dd { margin-top: 3px; font-size: 21px; font-weight: 600; text-align: left }
+#jointMetrics div:first-child dd { color: var(--accent) }
+.joint small { color: var(--muted); font-size: 12px; font-weight: 400 }
+.joint summary { cursor: pointer; color: var(--accent); padding: 12px 20px; font-weight: 500; font-size: 13px }
+.joint-overview details { border-top: 1px solid var(--line) }
+.joint-overview ul { padding: 0 24px 15px 40px; margin: 0; line-height: 1.85; font-size: 13px }
+.joint-scroll { overflow: auto }
+#jointChanges .joint-scroll { max-height: 336px }
+#jointChanges table { min-width: 680px; text-align: left }
+#jointChanges th, #jointChanges td { padding: 8px 16px; border-left: none }
+#jointChanges th { font-weight: 500 }
+#jointChanges td:last-child { color: var(--accent); font-weight: 600 }
+#jointChanges small { display: block; margin-top: 1px }
+#jointChanges thead { position: sticky; top: 0 }
+
+.joint-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 23vw, 310px);
+  grid-template-rows: auto 1fr; gap: var(--gap); align-items: start;
+}
+.joint-departments, .joint-shared { grid-column: 2; padding: 18px }
+.joint-body.empty { display: block }
+.joint-body h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; font-size: 15px }
+.joint-departments ul { max-height: 282px; overflow: auto; list-style: none; padding: 0; margin: 0 0 12px }
+.joint-departments li { display: flex; gap: 8px; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.joint-departments li:first-child { padding-top: 0 }
+.joint-departments li span { flex: none; text-align: right; font-size: 13px }
+.joint-departments small { display: block }
+.joint-departments li p { line-height: 1.5; font-size: 12px; margin-top: 2px }
+.joint-shared { display: grid; gap: 20px }
+#jointStudentCount h3 { margin-bottom: 6px }
+#jointStudentCount button { margin-top: 6px; padding: 0 }
+.joint-resources { display: flex; flex-wrap: wrap; gap: 6px; max-height: 142px; overflow: auto }
+.joint-resources button { white-space: normal; max-width: 100%; overflow-wrap: anywhere }
+.joint .joint-resources button { height: auto; padding: 5px 9px; font-size: 12px; color: #4c419f; background: #f5f4ff; border-color: #e1dffd }
+.joint .joint-resources button:hover { background: #e6e3ff }
+.joint .joint-resources button:focus-visible { outline-offset: -3px }
+
+.joint-grid { grid-column: 1; grid-row: 1 / span 2 }
+#jointLocate { height: auto; margin: 14px 18px 0; padding: 0; max-width: calc(100% - 36px); white-space: normal; color: #903924; text-align: left }
+.joint-filters { padding: 14px 18px; flex-wrap: wrap }
+.joint-filters #jointResource, .joint-filters #jointDepartment { width: clamp(124px, 14vw, 185px); flex: 1 }
+.joint-filters .week select { width: auto; padding: 0 6px; background: #fff; border: none }
+.joint-filters .week button { height: 34px }
+#jointStudentWeek {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; padding: 0 18px 12px;
+  font-size: 13px; color: #47536f;
+}
+#jointStudentWeek strong { color: var(--accent) }
+#jointTimetable { min-width: 694px }
+#jointTimetable tr > th:first-child { width: 92px; position: sticky; left: 0; background: #f9fafc; z-index: 1 }
+#jointTimetable tbody th { font-size: 12px; white-space: nowrap; font-weight: 500 }
+#jointTimetable td { padding: 5px; height: 96px; vertical-align: top }
+.joint-lesson { padding: 9px; border-left: 3px solid var(--edge); border-radius: 7px; background: var(--bg, #eef0ff); color: var(--ink, #383d95); text-align: left }
+.joint-lesson.c0 { --edge: #7375d9 }
+.joint-lesson + .joint-lesson { margin-top: 5px }
+.joint-lesson b { font-size: 14px }
+.joint-lesson b svg { width: 13px; height: 13px; vertical-align: -1px }
+.joint-lesson span, .joint-lesson small { display: block; font-size: 12px; margin-top: 3px; color: inherit }
+.joint-lesson .joint-trip { padding-top: 4px; margin-top: 5px; border-top: 1px solid #52619330 }
+.joint-trip svg { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px }
+.joint-lesson .joint-trip.tight { color: #993421; font-weight: 600 }
+.joint-overlap { color: #a33527; display: block; font-size: 12px; padding-bottom: 4px }
+.joint-count {
+  border-top: 1px solid var(--line); padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+@media (max-width: 1020px) {
+  .joint-body { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto }
+  .joint-departments { grid-column: 1; grid-row: 2 }
+  .joint-shared { grid-column: 2; grid-row: 2 }
+  .joint-grid { grid-column: 1 / -1; grid-row: 1 }
+}
+@media (max-width: 800px) {
+  .joint .joint-content { padding: 16px 12px }
+  .joint-actions h2 { font-size: 19px }
+  .joint-actions { gap: 8px }
+  .joint-actions button { padding-inline: 10px }
+  .joint header h1 { flex: 1 }
+  .joint .account-name { display: none }
+  .joint-overview dl { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 13px; padding-inline: 0 }
+  .joint-overview dl div:nth-child(4) { border: none }
+  #jointMetrics dd { font-size: 17px }
+  .joint-filters { padding: 12px }
+  #jointStudentWeek { padding-inline: 12px; column-gap: 12px }
+}
+@media (max-width: 620px) {
+  .joint-body { grid-template-columns: minmax(0, 1fr) }
+  .joint-departments, .joint-shared { grid-area: auto }
+  .joint-actions h2 { width: 100% }
+  #jointRefresh { margin-left: 0 }
+  #jointProtected { width: auto }
+  .joint-filters .segmented button { padding-inline: 10px }
+  .joint-filters .week { gap: 0 }
+  .joint-filters #jointResource, .joint-filters #jointDepartment { min-width: 100px }
+  .joint-actions button, .joint-overview dt { font-size: 12px }
+  .joint-actions button { padding-inline: 9px }
+  .joint-actions button svg { display: none }
+  #jointStudentWeek strong { width: 100% }
+  .joint .joint-scroll tr > th:first-child { width: 84px }
+}

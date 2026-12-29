@@ -1,0 +1,18 @@
+[package]
+name = "scheduler-cli"
+description = "Solve a Campus Scheduler timetable from a JSON file"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "plan"
+path = "src/main.rs"
+
+[dependencies]
+scheduler-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true

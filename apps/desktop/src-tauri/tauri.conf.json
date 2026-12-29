@@ -1,0 +1,27 @@
+{
+  "productName": "知序排课",
+  "version": "0.6.0",
+  "identifier": "local.zhixu.timetable",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeDevCommand": "pnpm --filter @campus/web dev",
+    "beforeBuildCommand": "pnpm --filter @campus/web build"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [{
+      "title": "知序排课",
+      "width": 1400,
+      "height": 900,
+      "minWidth": 1100,
+      "minHeight": 740,
+      "center": true
+    }],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost http://127.0.0.1:8790; style-src 'self'; img-src 'self' data:; script-src 'self'",
+      "devCsp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8790 ws://127.0.0.1:1420; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

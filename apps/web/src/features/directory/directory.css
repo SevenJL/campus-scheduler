@@ -1,0 +1,92 @@
+#directoryDialog { width: 960px; height: min(695px, 90dvh); padding: 0; font-size: 13px; overflow: hidden }
+#directoryDialog[open] { display: grid; grid-template-rows: auto auto minmax(0,1fr) auto }
+#directoryDialog > .heading {
+  justify-content: flex-start; padding: 15px 22px; gap: 22px; margin: 0; border-bottom: 1px solid var(--line);
+}
+#directoryDialog > .heading .close, #addEntry, #importStudents { margin-left: auto }
+#importStudents + #addEntry { margin-left: 0 }
+.directory-tools { padding: 15px 22px; color: var(--muted); flex-wrap: wrap }
+.directory-tools label { position: relative; width: min(300px, 46%) }
+.directory-tools svg { width: 16px }
+.directory-tools label svg { position: absolute; left: 11px; top: 9px; pointer-events: none }
+#directoryQuery, .directory-fields input:not([type=checkbox]) {
+  border: 1px solid #dce0e9; background: #fff; border-radius: 8px; height: 36px;
+  padding: 0 10px; min-width: 0; width: 100%; color: #1b263e;
+}
+#directoryQuery { padding-left: 34px }
+#addEntry { color: var(--accent); gap: 4px }
+.directory-grid { min-height: 0; overflow: auto }
+.directory-grid table { min-width: 680px; text-align: left }
+.directory-grid th, .directory-grid td { padding: 10px; border-left: none; overflow-wrap: anywhere }
+.directory-grid th { position: sticky; top: 0; background: #f7f8fc; z-index: 1 }
+.directory-grid td:first-child { font-weight: 600; white-space: pre-wrap }
+.directory-grid tr > :first-child { padding-left: 22px }
+.directory-grid tr > :last-child { width: 150px; text-align: right; padding-right: 18px }
+.directory-grid tbody tr:hover { background: #fafaff }
+.directory-grid .link { background: transparent; gap: 4px }
+.directory-grid .link + .link { margin-left: 8px }
+.directory-grid .link svg { width: 14px }
+.directory-grid p { text-align: center; padding: 28px }
+#directoryDialog > footer {
+  padding: 15px 22px; margin: 0; border-top: 1px solid var(--line); flex-wrap: wrap;
+}
+#directoryDialog > footer span { margin-right: auto; color: var(--muted) }
+#directoryDialog .directory-danger, .directory-grid [data-delete], #directoryEditor [role=alert] { color: #a33146 }
+#directoryEditor { width: 610px }
+.directory-fields {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; font-size: 13px;
+}
+.directory-fields > label { display: grid; gap: 6px; min-width: 0 }
+.directory-span { grid-column: 1 / -1; min-width: 0; margin: 0 }
+.directory-fields fieldset { border: 0; padding: 0 }
+.directory-fields legend { padding: 0; margin-bottom: 6px }
+.directory-fields legend button:first-child { margin-left: 12px }
+.directory-fields input[type=checkbox] { accent-color: var(--accent); margin: 0; cursor: pointer }
+.directory-choices { display: flex; gap: 6px; flex-wrap: wrap; max-height: 130px; overflow-y: auto }
+.directory-choices label, .directory-fields > .directory-lock {
+  display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; cursor: pointer;
+}
+.directory-choices label { padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px }
+.directory-choices label:has(:checked) { color: #393197; background: #f5f4ff; border-color: #c5c2fa }
+.directory-fields summary { cursor: pointer; color: var(--accent) }
+.directory-slots { margin: 8px 0 }
+.directory-slots :is(th, td) { font-size: 12px; padding: 0; height: 30px }
+.directory-slots th:first-child { width: 90px }
+.directory-slots label { display: grid; place-items: center; cursor: pointer; height: 100% }
+.directory-slots label:has(:checked) { background: #efeeff }
+.directory-fields p.student-hint { margin: 0 0 8px }
+.directory-fields .student-choices {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; max-height: min(32dvh, 260px);
+}
+.student-choices small { margin-left: auto; flex-shrink: 0 }
+.student-choices label:has(:disabled) { background: #f6f7fa; color: var(--muted); cursor: default }
+.student-choices input:disabled { cursor: default }
+#studentImport { width: 610px }
+#studentImport label { display: block; margin: 16px 0 6px }
+#studentCsv {
+  width: 100%; min-height: 96px; height: min(18dvh, 164px); resize: vertical; border-radius: 8px;
+  border: 1px solid #dce0e9; padding: 10px; font: 13px/1.65 Consolas, monospace; background: #f8f9fc;
+}
+#studentImport [role=alert] { color: #a33146 }
+#studentImport td { overflow-wrap: anywhere }
+@media (max-width: 830px) {
+  #directoryDialog > .heading { padding: 10px 14px; gap: 8px; flex-wrap: wrap }
+  #directoryDialog > .heading .segmented { order: 1; width: 100%; overflow: auto }
+  #directoryDialog .segmented button { padding-inline: 8px; flex: 1 }
+  .directory-tools { padding: 10px; gap: 6px }
+  .directory-tools label { flex: 1; min-width: 140px }
+  .directory-tools button { padding-inline: 8px }
+  #directoryDialog > footer { padding: 10px 14px; gap: 6px }
+  #directoryDialog > footer span { flex-basis: 100% }
+  #directoryEditor { padding: 16px }
+  .directory-fields { gap: 10px }
+  .directory-grid th:last-child, .directory-grid td:last-child {
+    position: sticky; right: 0; background: white; box-shadow: -3px 0 5px #1b263e08;
+  }
+}
+@media (max-width: 500px) {
+  .directory-fields .student-choices { grid-template-columns: 1fr }
+  .directory-tools:has(#importStudents) label { min-width: 70% }
+  #studentImport { padding: 16px }
+  #studentImport .row { flex-wrap: wrap }
+}

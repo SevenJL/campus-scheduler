@@ -1,0 +1,10 @@
+.teacher-breakdown strong { color: #995009; font-weight: 600 }
+.teacher-breakdown summary { cursor: pointer; font-size: 13px; color: var(--accent); padding-block: 10px }
+.teacher-breakdown > div { padding: 0 16px 14px; font-size: 13px; color: var(--muted) }
+.teacher-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px }
+.teacher-tools input { width: 160px; max-width: 100% }
+.preference-scroll { overflow: auto; max-height: 245px }
+.teacher-breakdown .preference-scroll table { min-width: 555px; width: 100%; color: var(--ink) }
+.teacher-breakdown .preference-scroll th, .teacher-breakdown .preference-scroll td { padding: 8px; text-align: left; font-size: 13px; height: auto }
+.teacher-breakdown .preference-scroll thead { position: sticky; top: 0; background: #f6f8fc }
+.teacher-breakdown .preference-scroll th { font-weight: 500 }
