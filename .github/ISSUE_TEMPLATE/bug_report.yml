@@ -1,0 +1,48 @@
+name: 问题反馈
+description: 报告排课、规则检查、历史恢复或桌面界面的异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开报告。请使用虚构数据，不要上传真实课表、数据库或凭据。
+        若涉及安全漏洞，请按照仓库根目录的 SECURITY.md 私下反馈。
+  - type: input
+    id: environment
+    attributes:
+      label: 版本与运行环境
+      description: 请填写版本号或提交编号、操作系统，以及使用桌面端还是命令行。
+      placeholder: "0.2.0，Windows 11，桌面端"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 若使用内置示例即可复现，请列出改过的规则、周次、锁定课次或权重。
+      placeholder: |
+        1. 打开示例学校的约束中心
+        2. 将计科一班每日课量设为硬约束，最多 2 大节
+        3. 点击「应用并排课」
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+      description: 若涉及规则，请说明哪条约束应当生效以及原因。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 请保留错误提示原文，移除真实姓名、学校名称和本机路径等信息。
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: 最小示例（可选）
+      description: 可粘贴仅包含虚构数据的 JSON 片段。
+      render: json

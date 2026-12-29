@@ -1,0 +1,28 @@
+name: 功能建议
+description: 提议新的排课规则、优化目标或操作流程
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请用虚构的场景描述需求，避免公开真实师生信息和内部安排。
+  - type: textarea
+    id: context
+    attributes:
+      label: 使用场景
+      description: 哪些人遇到了什么困难？现有配置在哪一步无法满足需求？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的行为
+      description: 若是新规则，请说明适用对象、阈值，以及是否允许违反。
+      placeholder: 希望部分教师每周至少保留一个完整的无课日，若无法满足则提示原因。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 如何验证（可选）
+      description: 请给出一个小例子，说明怎样的安排可接受，怎样的安排应被拒绝或降低评分。
