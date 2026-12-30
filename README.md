@@ -7,7 +7,9 @@
 
 知序排课是一款高校排课工具。你可以标出教师偏好和禁排时段，输入教学楼间的步行分钟数，检查一条新规则会影响哪些班级，再决定是否重排。
 
-**[下载 v0.6.0](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.6.0)** · [全校联合排课](docs/joint.md) · [学生个人选课](docs/students.md)
+**[下载 v0.10.0](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.10.0)** · [全校联合排课](docs/joint.md) · [学生个人选课](docs/students.md)
+
+**v0.10.0** 支持[学院会签、学期校历、节假日补课、教师工作量和代课结算](docs/term.md)。从 v0.6.0 升级还可使用[跨院补退选](docs/enrollment-changes.md)、[临时调课](docs/temporary.md)和[师生个人门户](docs/portal.md)。联网升级前请[备份数据库并停止旧服务](docs/server.md)。
 
 | 使用场景 | 入口 | 数据保存位置 |
 | --- | --- | --- |
@@ -19,7 +21,7 @@
 
 ## 快速开始
 
-Windows x64 用户可在[发布页](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.6.0)下载 `campus-scheduler-v0.6.0-windows-x64.zip`。完整解压后打开 `campus-scheduler.exe`，需要 WebView2 运行时。压缩包中的程序未做代码签名，发布页附有 SHA-256 校验文件。升级前请[备份本机课表](docs/guide.md#保存与备份)。
+Windows x64 用户可在[发布页](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.10.0)下载 `campus-scheduler-v0.10.0-windows-x64.zip`。完整解压后打开 `campus-scheduler.exe`，需要 WebView2 运行时。压缩包中的程序未做代码签名，发布页附有 SHA-256 校验文件。升级前请[备份本机课表](docs/guide.md#保存与备份)。
 
 使用预编译程序启动学校工作区请参阅[随包说明](docs/windows.md)。需要自行构建的开发者可按以下步骤操作。
 
@@ -61,6 +63,38 @@ pnpm build:desktop
 
 ![学生跨学院周课表与步行提示](docs/images/student-week.png)
 
+### 开学后处理补退选
+
+在「全校联合排课 → 选课变更」中逐条录入，或批量导入[补退选 CSV](examples/changes/changes.csv)。勾选「只改选课，不调课」可按原时间与教室检查。发现冲突后，取消勾选即可让各学院一起试排。预览列出每门课的补退人数、教室容量与受影响的上课人节。确认后各院名册和课表一起保存。
+
+例如，学生补选了时间锁定的《创意写作》，与本院《数据可视化》撞课。系统把后者调到下一大节，学生跨楼步行 8 分钟，扣除缓冲后还剩 9 分钟。查看[两院示例和操作步骤](docs/enrollment-changes.md)。
+
+![从选课人数和教室容量对比到跨院个人周课表](docs/images/student-changes-impact.png)
+
+### 临时调课与代课
+
+在「全校联合排课 → 请假与调课」登记整周、整天或指定大节的假期。系统会列出各院受影响的课。可按周指定时间与教室、在原地安排代课，或只对选中的课次自动重排。未涉及的课保持原位。
+
+例如，周言在第 3 周有两个时段请假。教务人员从推荐名单中选林青接手锁定的《创意写作》，让系统把《数字人文》排到同周的另一大节。查看[两院示例、推荐依据与销假操作](docs/temporary.md)。
+
+![按同名课、时间偏好和实际课量推荐代课教师](docs/images/weekly-editor-substitute.png)
+
+### 个人课表与教务审批
+
+教师用学校分配的个人账号申请请假、销假或调课。教务人员从「全校联合排课 → 教师申请」核对申请、安排代课并试排，确认通过时一起保存课表。受影响的师生收到站内信，学生可查看本人的跨学院周课表并导出学期 CSV。
+
+管理员须先保存学院课表，再为个人账号绑定教师姓名或匿名学号。「只读」账号能查看本校完整名册。详见[分配账号和三种角色的操作示例](docs/portal.md)。
+
+![学生登录后查看第 3 周两所学院的课程](docs/images/portal-student.png)
+
+### 学院会签、校历和课时结算
+
+管理员可分配学院教务和学院只读账号。跨院申请由相关学院分别初审，校教务统一试排并终审。学校发布校历后，节假日课程会按整天映射到空闲周末。个人课表按实际日期展示，工作量按原教学周计一次。
+
+教务可核对教师的原授、代入、代出和实排课时，确认代课金额并保留冲销记录。查看[从申请到对账的完整示例](docs/term.md)。
+
+![按教学周核算教师工作量和代课课时](docs/images/teacher-workload.png)
+
 ### 只运行排课引擎
 
 只求解和比较课表时，准备稳定版 Rust 和 Cargo 即可，无需安装 Node.js 和桌面依赖。
@@ -80,7 +114,7 @@ cargo test --locked -p scheduler-core
 | --- | --- |
 | [apps/web](apps/web) | React 19、TypeScript 和 Vite 构建的课表、规则与历史版本界面 |
 | [apps/desktop/src-tauri](apps/desktop/src-tauri) | Tauri 2 窗口、本机数据目录和命令入口 |
-| [apps/server](apps/server) | Go 与 Gin 提供账号权限、学院版本、异步排课任务和工作簿转换 |
+| [apps/server](apps/server) | Go 与 Gin 管理学校与学院权限、审批、校历、工作量、课表版本、排课任务和工作簿转换 |
 | [packages/contracts](packages/contracts/src/index.ts) | 共享数据类型和 `SchedulerService` 接口 |
 | [crates/scheduler-core](crates/scheduler-core) | 独立 Rust 排课引擎，不依赖 Tauri 或 SQLite |
 | [crates/scheduler-cli](crates/scheduler-cli) | `plan` 从 JSON 文件求解，`plan --request` 接收 Go 服务发来的请求 |
@@ -103,7 +137,7 @@ Cargo workspace 的默认成员是三个 Rust crate，`cargo test --locked` 可�
 
 ## 数据与隐私
 
-v0.6.0 沿用 v0.2 的应用标识和 SQLite 路径，可读取旧版课表快照和 JSON。离线模式在本机保留最近 30 个版本，数据库未加密。联网模式按学院各保留最近 30 个版本。登录不会自动上传本机课表，两处历史独立保存。
+桌面端沿用 v0.2 的应用标识和 SQLite 路径，可读取旧版课表快照和 JSON。离线模式在本机保留最近 30 个版本，数据库未加密。联网模式按学院各保留最近 30 个版本。登录不会自动上传本机课表，两处历史独立保存。
 
 配置 JSON 保留规则、偏好和已锁定的安排，导入时会重新求解其他课次。升级前请先按[使用指南](docs/guide.md#保存与备份)备份。
 

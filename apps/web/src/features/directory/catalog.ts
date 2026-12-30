@@ -37,6 +37,7 @@ export function deletionBlock(s: School, section: Section, i: number) {
   if (section !== 'groups' && s[section].length === 1) return '至少需要保留一条' + sections[section].label + '记录。'
   if (section === 'lessons') {
     const { id, course } = s.lessons[i]
+    if (s.lessons.some(l => l.series_id === id)) return '仍有关联的临时课次，请先处理这些课次。'
     const count = s.students?.filter(student => student.lessons.includes(id)).length
     if (count) return '仍有 ' + count + ' 位学生选择了此任务，请先在「学生选课」修改相应记录。'
     if (s.lessons.some((l, j) => j !== i && l.course === course)) return ''
@@ -117,7 +118,16 @@ export function update(school: School, section: Section, i: number, form: FormDa
     if (lock && allowed.length && !allowed.includes(lock.day + '-' + lock.period)) {
       throw new Error('锁定时间不在可选时段中，请检查时段或解除锁定。')
     }
-    s.lessons[i] = { id: name, course, teacher: read('teacher'), groups, weeks, kind: read('kind'), allowed, lock }
+    s.lessons[i] = { ...original, id: name, course, teacher: read('teacher'), groups, weeks, kind: read('kind'), allowed, lock }
+    if (original) {
+      const root = original.series_id ?? original.id
+      for (const part of s.lessons) {
+        if ((part.series_id ?? part.id) !== root) continue
+        part.course = course
+        part.groups = [...groups]
+        if (part.series_id === original.id) part.series_id = name
+      }
+    }
     if (original && original.id !== name) {
       for (const student of s.students ?? []) {
         student.lessons = student.lessons.map(id => id === original.id ? name : id)

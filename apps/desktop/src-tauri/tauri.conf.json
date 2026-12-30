@@ -1,6 +1,6 @@
 {
   "productName": "知序排课",
-  "version": "0.6.0",
+  "version": "0.10.0",
   "identifier": "local.zhixu.timetable",
   "build": {
     "frontendDist": "../../web/dist",

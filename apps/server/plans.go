@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+var errCalendarLength = errors.New("本院教学周数超出校历，请先延长本校学期或核对课程周次")
 var errChanged = errors.New("学院课表已被其他操作更新。请先备份草稿，再重新打开学院并核对最新版本")
 var errReadOnly = errors.New("当前账号已无排课权限，本次修改未保存")
 
@@ -157,8 +158,40 @@ func persist(ctx context.Context, tx pgx.Tx, dept int64, author string, base *in
 	if err != nil {
 		return err
 	}
+	calendar, err := loadCalendar(ctx, tx, guard.school)
+	if err != nil {
+		return err
+	}
+	if calendar != nil {
+		var term struct {
+			Weeks int `json:"weeks"`
+		}
+		if err = json.Unmarshal(p.School, &term); err != nil {
+			return err
+		}
+		if term.Weeks > calendar.Weeks {
+			return errCalendarLength
+		}
+	}
 	p.Version, err = writePlan(ctx, tx, dept, author, base, p.School, assignments)
-	return err
+	if err != nil || (base != nil && *base == *p.Version) {
+		return err
+	}
+
+	// The previous latest version survives the 30-version retention limit.
+	old := jointDepartment{Version: base}
+	old.ID = dept
+	err = tx.QueryRow(ctx, `SELECT d.name,p.school,p.assignments FROM departments d
+		LEFT JOIN plans p ON p.id=$1 AND p.department_id=d.id WHERE d.id=$2`, base, dept).Scan(&old.Name, &old.School, &old.Assignments)
+	if err != nil {
+		return err
+	}
+	next := jointDepartment{engineDepartment{dept, old.Name, p.School, assignments}, p.Version}
+	before, after := jointView{Departments: []jointDepartment{old}, Calendar: calendar}, jointView{Departments: []jointDepartment{next}, Calendar: calendar}
+	if err = recordSubstitutions(ctx, tx, guard.school, before, after, nil, author); err != nil {
+		return err
+	}
+	return notifyPlanChanges(ctx, tx, guard.school, before, after)
 }
 
 // Caller holds the school lock and has checked the base version.

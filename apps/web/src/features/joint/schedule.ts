@@ -8,6 +8,7 @@ export type Entry = {
   lesson: Lesson
   assignment: Placement
   previous?: Placement
+  previousTeacher?: string
   color: number
 }
 
@@ -18,13 +19,25 @@ export function participants(plan: JointSchedule) {
 
 // Task IDs, course names and class names are local to the department.
 export function entries(plan: JointSchedule, base: JointSchedule): Entry[] {
-  const original = new Map(participants(base).map(d => [d.id, d.assignments]))
+  // An exception has its own local ID but belongs to the same series.
+  // Compare by the original teaching week, even on a second adjustment.
+  const original = new Map(participants(base).map(d => {
+    const sources = new Map<string, Lesson>()
+    if (plan !== base) for (const l of d.school.lessons) {
+      for (const w of l.weeks) sources.set(w + '/' + (l.series_id ?? l.id), l)
+    }
+    return [d.id, { assignments: d.assignments, sources }]
+  }))
   return participants(plan).flatMap((department, index) =>
     department.school.lessons.map(lesson => {
       const assignment = department.assignments[lesson.id]
-      const old = original.get(department.id)?.[lesson.id]
-      const changed = old && (old.day !== assignment.day || old.period !== assignment.period || old.room !== assignment.room)
-      return { department, lesson, assignment, previous: changed ? old : undefined, color: index % 8 }
+      const source = original.get(department.id)
+      const before = source?.sources.get(lesson.weeks[0] + '/' + (lesson.series_id ?? lesson.id))
+      const old = before && source?.assignments[before.id]
+      const changed = old && (old.day !== assignment.day || old.period !== assignment.period ||
+        old.room !== assignment.room || before.teacher !== lesson.teacher)
+      return { department, lesson, assignment, previous: changed ? old : undefined,
+        previousTeacher: changed ? before.teacher : undefined, color: index % 8 }
     }))
 }
 

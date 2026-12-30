@@ -35,6 +35,7 @@ type jointVersion struct {
 }
 
 type jointView struct {
+	Calendar    *termCalendar     `json:"calendar"`
 	Departments []jointDepartment `json:"departments"`
 	Teachers    []string          `json:"shared_teachers"`
 	Rooms       []string          `json:"shared_rooms"`
@@ -159,6 +160,30 @@ func (s *server) runJoint(ctx context.Context, v *jointView, in engineInput) (ma
 			in.Departments = append(in.Departments, d.engineDepartment)
 		}
 	}
+	if len(in.Departments) == 1 && in.allowSingle {
+		// Temporary preparation has already fixed all unaffected lessons.
+		d := in.Departments[0]
+		local := engineInput{Action: "review", School: d.School, Assignments: d.Assignments}
+		if in.Action == "joint" {
+			local = engineInput{Action: "solve", School: d.School, Previous: d.Assignments}
+		}
+		result, err := s.plan(ctx, local)
+		if err != nil {
+			return nil, err
+		}
+		assignments, err := reportAssignments(result.Report)
+		if err != nil {
+			return nil, err
+		}
+		for i := range v.Departments {
+			if v.Departments[i].ID == d.ID {
+				v.Departments[i].Assignments = assignments
+			}
+		}
+		v.Report = result.Report
+		v.Conflict = nil
+		return map[int64]json.RawMessage{d.ID: result.Report}, nil
+	}
 	if len(in.Departments) < 2 {
 		return nil, errNeedPlans
 	}
@@ -194,6 +219,11 @@ func (s *server) runJoint(ctx context.Context, v *jointView, in engineInput) (ma
 func (s *server) jointCurrent(c *gin.Context) {
 	ctx := c.Request.Context()
 	view, err := s.campusSnapshot(ctx, c.GetInt64("school"))
+	if err != nil {
+		problem(c, err)
+		return
+	}
+	view.Calendar, err = loadCalendar(ctx, s.db, c.GetInt64("school"))
 	if err != nil {
 		problem(c, err)
 		return

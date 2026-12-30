@@ -1,0 +1,25 @@
+{
+  "title": "文学院 · 秋季学期",
+  "weeks": 16,
+  "buffer": 3,
+  "periods": [{"start":480,"end":570}, {"start":590,"end":680}, {"start":840,"end":930}],
+  "buildings": ["文澜楼", "格致楼"],
+  "walk": [[0,8],[7,0]],
+  "weights": {"teacher":7, "travel":6, "rhythm":6},
+  "rules": [],
+  "rooms": [{"name":"文澜201", "building":"文澜楼", "capacity":31, "kind":"研讨室"}],
+  "teachers": [{"name":"周言", "max_daily":2, "prefer":["1-1"]}],
+  "groups": [{"name":"中文一班", "size":30, "max_daily":3}],
+  "students": [{"id":"000041", "group":"中文一班", "lessons":[]}],
+  "lessons": [
+    {
+      "id": "L01",
+      "course": "创意写作",
+      "teacher": "周言",
+      "groups": ["中文一班"],
+      "kind": "研讨室",
+      "weeks": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+      "lock": {"day":1, "period":1, "room":"文澜201"}
+    }
+  ]
+}

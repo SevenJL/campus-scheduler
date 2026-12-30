@@ -55,6 +55,7 @@ fn department(id: i64) -> Department {
         school.teachers.push(Teacher {
             name: teacher.clone(),
             max_daily: 2,
+            leave: vec![],
             blocked: vec![],
             prefer: vec![],
             avoid: vec![],
@@ -68,6 +69,7 @@ fn department(id: i64) -> Department {
             let key = format!("L{group}-{day}");
             school.lessons.push(Lesson {
                 id: key.clone(),
+                series_id: None,
                 course: format!("课程{day}"),
                 teacher: teacher.clone(),
                 groups: vec![name.clone()],

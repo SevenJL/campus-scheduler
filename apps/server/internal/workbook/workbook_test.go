@@ -63,6 +63,8 @@ func TestRoundTrip(t *testing.T) {
 	}
 	s.Title = "=文本"
 	s.Lessons[0].ID = "0001"
+	s.Lessons[1].SeriesID = "0001"
+	s.Teachers[0].Leave = []leaveRecord{{[]int{2, 4}, []string{"1-3"}}, {[]int{6}, []string{}}}
 	s.Lessons[0].Groups = []string{`计科,一班`, `软件  一班`, ` "实验班"`}
 	s.Intensity = map[string]int{"高等数学": 4, "程序设计实践": 5}
 	s.Walk[0][1] = 8 // Directed matrix, not symmetric.

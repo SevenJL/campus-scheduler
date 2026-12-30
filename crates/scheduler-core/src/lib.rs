@@ -121,6 +121,17 @@ fn read_assignments(
                     && pb.school.rooms[c.room].name == p.room
             })
             .ok_or_else(|| {
+                if (1..=compile::DAYS).contains(&p.day)
+                    && (1..=pb.periods).contains(&p.period)
+                    && let Some(reason) = compile::leave_conflict(
+                        l,
+                        &pb.teacher_leave[pb.tasks[i].teacher],
+                        1 << ((p.day - 1) * pb.periods + p.period - 1),
+                        pb.periods,
+                    )
+                {
+                    return reason;
+                }
                 format!(
                     "{}（{}）的安排超出允许范围，请检查时间、教室和锁定",
                     l.course, l.id

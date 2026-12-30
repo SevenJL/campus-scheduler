@@ -7,7 +7,8 @@ export const csvHeader = '学生编号,所属班级,选课任务编号'
 // already reserves a seat for them in each of its lessons.
 export function studentValidator(school: School, editedIndex?: number) {
   const sizes = new Map(school.groups.map(g => [g.name, g.size]))
-  const tasks = new Set(school.lessons.map(lesson => lesson.id))
+  const tasks = new Map(school.lessons.map(lesson => [lesson.id, lesson]))
+  const children = school.lessons.filter(l => l.series_id)
   const ids = new Set<string>()
   const takeSeat = (student: Student) => {
     ids.add(student.id)
@@ -27,6 +28,11 @@ export function studentValidator(school: School, editedIndex?: number) {
     if (new Set(lessons).size !== lessons.length) throw new Error('同一学生的选课任务编号不能重复。')
     for (const lesson of lessons) {
       if (!tasks.has(lesson)) throw new Error('找不到本院教学任务「' + lesson + '」。')
+      const parent = tasks.get(lesson)?.series_id
+      if (parent && !lessons.includes(parent)) throw new Error('临时课次请使用原任务编号「' + parent + '」。')
+    }
+    for (const child of children) {
+      if (lessons.includes(child.series_id!) && !lessons.includes(child.id)) lessons.push(child.id)
     }
     takeSeat(student)
   }
@@ -34,7 +40,7 @@ export function studentValidator(school: School, editedIndex?: number) {
 
 // Each physical line contains exactly one student. Quoted fields may contain
 // commas and doubled quotes. Never coerce identifiers to numbers or trim them.
-function columns(line: string) {
+export function columns(line: string) {
   const fields: string[] = []
   let quoted = false
   let value = ''

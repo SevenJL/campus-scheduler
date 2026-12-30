@@ -50,7 +50,7 @@ function Busy({ text }: { text: string }) {
 
 function Header({ project, open, remote, onConnect }: Connection & { project: Project; open: (dialog: Active) => void }) {
   const { school, version } = project
-  const viewer = remote?.user.role === 'viewer'
+  const viewer = !!remote && !['admin', 'editor'].includes(remote.user.role)
   const demo = remote && version === null
   const saved = remote ? '学院已保存' : '本机已保存'
   return (
@@ -85,7 +85,7 @@ function Header({ project, open, remote, onConnect }: Connection & { project: Pr
 }
 
 export default function App({ service, initial, onConnect, remote }: Connection & { service: SchedulerService; initial: Workspace }) {
-  const viewer = remote?.user.role === 'viewer'
+  const viewer = !!remote && !['admin', 'editor'].includes(remote.user.role)
   const [project, setProject] = useState(initial.project)
   const { school, report } = project
   const [view, setView] = useState<View>(() => resolveView(school))

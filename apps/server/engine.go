@@ -14,6 +14,7 @@ import (
 )
 
 type engineInput struct {
+	allowSingle        bool               // Temporary changes can also use the single-department solver.
 	Action             string             `json:"action"`
 	School             json.RawMessage    `json:"school,omitempty"`
 	Assignments        json.RawMessage    `json:"assignments,omitempty"`

@@ -52,7 +52,17 @@ pub struct Teacher {
     pub prefer: Vec<String>,
     #[serde(default)]
     pub avoid: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub leave: Vec<TeacherLeave>,
     pub max_daily: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TeacherLeave {
+    pub weeks: Vec<usize>,
+    /// A list of day-period pairs. An empty list covers the entire selected weeks.
+    pub slots: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -88,6 +98,9 @@ pub struct StudentMetrics {
 #[serde(deny_unknown_fields)]
 pub struct Lesson {
     pub id: String,
+    /// Original department-local ID when a temporary change splits a course.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub series_id: Option<String>,
     pub course: String,
     pub teacher: String,
     pub groups: Vec<String>,

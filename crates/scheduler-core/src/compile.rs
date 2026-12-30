@@ -40,6 +40,8 @@ pub struct Choice {
 
 pub struct Task {
     pub weeks: u32,
+    /// Number of student sessions over the term, including individual electives.
+    pub attendance: u64,
     pub teacher: usize,
     // Resource indexes cover teachers, classes and individual itineraries.
     pub people: Vec<usize>,
@@ -53,6 +55,7 @@ pub struct Problem<'s> {
     pub tasks: Vec<Task>,
     pub periods: usize,
     pub daily_limits: Vec<usize>,
+    pub teacher_leave: Vec<[u64; MAX_WEEKS]>,
     pub buffers: Vec<u32>,
     pub room_building: Vec<usize>,
     pub walk: Vec<Vec<u32>>,
@@ -99,6 +102,65 @@ fn slots(raw: &[String], count: usize, who: &str) -> Result<u64, String> {
         mask |= 1 << ((day - 1) * count + period - 1);
     }
     Ok(mask)
+}
+
+fn leave_masks(
+    teacher: &Teacher,
+    weeks: usize,
+    periods: usize,
+    merged: bool,
+) -> Result<[u64; MAX_WEEKS], String> {
+    let mut masks = [0; MAX_WEEKS];
+    for leave in &teacher.leave {
+        let label = format!("教师「{}」请假", teacher.name);
+        if leave.weeks.is_empty() {
+            return Err(format!("{label}未填写周次"));
+        }
+        let mask = if leave.slots.is_empty() {
+            (1u64 << (DAYS * periods)) - 1
+        } else {
+            let mask = slots(&leave.slots, periods, &label)?;
+            if mask.count_ones() as usize != leave.slots.len() {
+                return Err(format!("{label}时段重复"));
+            }
+            mask
+        };
+        for &w in &leave.weeks {
+            if !(1..=weeks).contains(&w) {
+                return Err(format!("{label}第 {w} 周越界，请使用第 1 至 {weeks} 周"));
+            }
+            // Each department is checked separately before merging. Shared
+            // teachers may have the same absence on several departments' books.
+            if !merged && masks[w - 1] & mask != 0 {
+                return Err(format!("{label}第 {w} 周时段重复"));
+            }
+            masks[w - 1] |= mask;
+        }
+    }
+    Ok(masks)
+}
+
+pub fn leave_conflict(
+    lesson: &Lesson,
+    masks: &[u64; MAX_WEEKS],
+    requested: u64,
+    periods: usize,
+) -> Option<String> {
+    let week = lesson
+        .weeks
+        .iter()
+        .copied()
+        .filter(|&w| masks[w - 1] & requested != 0)
+        .min()?;
+    let slot = (masks[week - 1] & requested).trailing_zeros() as usize;
+    Some(format!(
+        "第 {week} 周，周{}第 {} 大节，教师「{}」请假，无法安排{}（{}）。请调整时段或安排代课",
+        ["一", "二", "三", "四", "五"][slot / periods],
+        slot % periods + 1,
+        lesson.teacher,
+        lesson.course,
+        lesson.id
+    ))
 }
 
 impl<'s> Problem<'s> {
@@ -197,6 +259,7 @@ impl<'s> Problem<'s> {
         let mut daily_limits = vec![];
         let mut loss = vec![];
         let mut unavailable = vec![];
+        let mut teacher_leave = vec![];
         for t in &s.teachers {
             if t.max_daily == 0 {
                 return Err(format!("{} 的每日上限须大于 0", t.name));
@@ -214,6 +277,7 @@ impl<'s> Problem<'s> {
                 ));
             }
             unavailable.push(hard);
+            teacher_leave.push(leave_masks(t, s.weeks, n, scope.is_some())?);
             let penalties: Vec<u8> = (0..n * DAYS)
                 .map(|slot| {
                     let bit = 1 << slot;
@@ -282,7 +346,8 @@ impl<'s> Problem<'s> {
             }
             size += u64::from(enrollment.extra_seats[li]);
             people.extend(enrollment.by_lesson[li].iter().map(|&i| cohort_start + i));
-            attendance += size * u64::from(weeks.count_ones());
+            let sessions = size * u64::from(weeks.count_ones());
+            attendance += sessions;
             let t = &s.teachers[teacher];
             max_loss[teacher] += weeks.count_ones()
                 * if !t.avoid.is_empty() {
@@ -313,6 +378,11 @@ impl<'s> Problem<'s> {
                     t.name
                 ));
             }
+            // A task uses one placement in every listed week. Only an absence
+            // during one of those weeks can remove that placement.
+            let leave = &teacher_leave[teacher];
+            let absent = l.weeks.iter().fold(0, |mask, &w| mask | leave[w - 1]);
+            let mut open_slots = 0;
             let mut choices = vec![];
             for (r, room) in s.rooms.iter().enumerate() {
                 if room.kind != l.kind
@@ -322,7 +392,9 @@ impl<'s> Problem<'s> {
                 {
                     continue;
                 }
-                let mut mask = allowed & !closed[r];
+                let open = allowed & !closed[r];
+                open_slots |= open;
+                let mut mask = open & !absent;
                 while mask != 0 {
                     choices.push(Choice {
                         slot: mask.trailing_zeros() as usize,
@@ -332,6 +404,9 @@ impl<'s> Problem<'s> {
                 }
             }
             if choices.is_empty() {
+                if let Some(reason) = leave_conflict(l, leave, open_slots, n) {
+                    return Err(reason);
+                }
                 return Err(format!(
                     "{label} 需要 {size} 人的{}，没有可用教室。请检查容量、教室开放时间和锁定设置",
                     l.kind
@@ -340,6 +415,7 @@ impl<'s> Problem<'s> {
             choices.sort_unstable_by_key(|c| (loss[teacher][c.slot], c.slot, c.room));
             tasks.push(Task {
                 weeks,
+                attendance: sessions,
                 teacher,
                 people,
                 choices,
@@ -365,6 +441,7 @@ impl<'s> Problem<'s> {
             periods: n,
             buffers,
             daily_limits,
+            teacher_leave,
             room_building,
             walk,
             loss,

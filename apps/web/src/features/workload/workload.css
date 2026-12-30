@@ -1,0 +1,43 @@
+#workloadDialog { width: 1080px }
+#workloadDialog h2 { margin-right: auto }
+#workloadDialog p { margin: 10px 0 }
+#workloadDialog .workload-tabs, #workloadDialog .workload-tools, #workloadDialog .workload-settle {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+}
+#workloadDialog .workload-tabs span { color: var(--muted); overflow-wrap: anywhere }
+#workloadDialog .segmented button { height: 32px }
+#workloadDialog .workload-tools { margin: 20px 0 10px }
+#workloadDialog .workload-tabs > button, #workloadDialog .workload-tools button, #workloadSettle { margin-left: auto }
+#workloadDialog .workload-settle {
+  margin: 12px 0; padding: 16px; border-radius: 10px; background: #f2f1ff; color: #3d358b;
+}
+#workloadDialog .workload-settle label { display: flex; align-items: center; flex-wrap: wrap }
+#workloadRate { width: 132px }
+#workloadDialog .workload-filters {
+  display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 18px 0;
+}
+#workloadDialog .workload-table {
+  overflow: auto; max-height: 44vh; border: 1px solid var(--line); border-radius: 10px; margin-block: 10px;
+}
+#workloadDialog table { table-layout: auto; font-size: 13px; text-align: left; min-width: 560px }
+#workloadDialog th, #workloadDialog td {
+  border: 0; height: auto; padding: 10px 12px; text-align: left; overflow-wrap: anywhere; max-width: 260px;
+}
+#workloadDialog th { position: sticky; top: 0; white-space: nowrap; background: #f6f7fb }
+#workloadDialog td { border-top: 1px solid var(--line) }
+#workloadDialog small { display: block; font-size: 12px; color: var(--muted) }
+#workloadDialog .workload-select { width: 17px; height: 17px; cursor: pointer; accent-color: var(--accent) }
+#workloadDialog .workload-empty { padding: 20px; text-align: center; background: #f8f9fc; border-radius: 8px }
+#workloadDialog .workload-warning { color: #804317; background: #fff4df; padding: 10px 12px; border-radius: 8px }
+#workloadDialog .workload-reverse { display: block; margin-top: 4px }
+#workloadConfirmation .workload-confirm-list {
+  max-height: 34vh; overflow: auto; background: #f6f7fb; border-radius: 8px; padding: 0 14px;
+}
+#workloadReason { min-height: 90px; resize: vertical; border: 1px solid var(--line); padding: 10px; border-radius: 8px }
+@media (max-width: 640px) {
+  #workloadDialog { padding: 16px }
+  #workloadDialog .segmented button { padding: 0 8px; font-size: 13px }
+  #workloadDialog .workload-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #workloadDialog .workload-settle label { display: grid }
+  #workloadDialog table { min-width: 670px }
+}

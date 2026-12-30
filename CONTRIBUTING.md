@@ -10,7 +10,7 @@
 
 ## 本地开发
 
-v0.6.0 包含 Cargo 和 pnpm 工作区以及独立的 [Go 服务模块](apps/server)。下列命令都在项目根目录执行。仅开发离线桌面端或 Rust 排课引擎时，无需配置 Go 或 PostgreSQL。
+本项目包含 Cargo 和 pnpm 工作区以及独立的 [Go 服务模块](apps/server)。下列命令都在项目根目录执行。仅开发离线桌面端或 Rust 排课引擎时，无需配置 Go 或 PostgreSQL。
 
 ### 排课引擎和本地存储
 
@@ -49,6 +49,8 @@ pnpm test:ui
 ```
 
 ### 联网模式与服务端测试
+
+修改联合排课时，请用[跨院补退选示例](docs/enrollment-changes.md)核对原时段冲突、调课影响与统一保存。测试用的 CSV 只应包含虚构编号。
 
 按[服务端指南](docs/server.md)准备 Go 1.26、Gin、PostgreSQL 16、React 构建产物和 Rust `plan` 程序。使用独立测试数据库，在项目根目录启动服务。浏览器从服务端地址打开页面，桌面端「联网」只访问 [本机默认地址](http://127.0.0.1:8790)。
 

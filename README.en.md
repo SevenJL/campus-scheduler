@@ -4,7 +4,9 @@
 
 Campus Scheduler builds weekly university timetables around instructor availability, room requirements and the time people need to walk between buildings. You can run the Rust solver from the command line, work offline in the Windows app or share department timetables through a Go server. The interface, diagnostic messages and linked guides are in Simplified Chinese.
 
-**[Download v0.6.0](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.6.0)**. On Windows x64, download `campus-scheduler-v0.6.0-windows-x64.zip`, verify its SHA-256 checksum and extract the archive. Open `campus-scheduler.exe` for offline use. WebView2 is required. The binaries are unsigned. See the [Windows package guide](docs/windows.md) for the included server and CLI.
+**[Download v0.10.0](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.10.0)**. On Windows x64, download `campus-scheduler-v0.10.0-windows-x64.zip`, verify its SHA-256 checksum and extract the archive. Open `campus-scheduler.exe` for offline use. WebView2 is required. The binaries are unsigned. See the [Windows package guide](docs/windows.md) for the included server and CLI.
+
+**v0.10.0** adds [department reviews, term calendars, holiday makeups and teaching workload](docs/term.md) to the online workspace. Each participating department with a reviewer signs off before school staff approve a change. Holiday lessons move together to available weekends. Staff can verify substitute hours, record amounts and reverse entries. The ledger does not issue payments. For upgrades, [back up PostgreSQL and stop all older server instances](docs/server.md) before starting the new service.
 
 ![Weekly timetable with walking times, instructor preference scores and optimization controls](docs/images/overview.png)
 
@@ -40,7 +42,7 @@ Open **基础数据** (School data) to search, add, edit or remove student group
 
 Follow the [server setup guide](docs/server.md) to configure Go 1.26, Gin, PostgreSQL 16 and the Rust solver. In a browser, open the deployed site so the UI and API share an origin. The Windows app starts offline. Its **联网** (Connect) button uses only the [local server](http://127.0.0.1:8790).
 
-- Administrators create schools, departments and accounts. Editors manage timetables for all departments in their assigned school. Viewers can inspect previous versions and export saved timetables as CSV.
+- Administrators create schools, departments and accounts. Editors manage timetables for all departments in their assigned school. School viewers can inspect all department rosters and export saved timetables as CSV. Department reviewers and department viewers are limited to their own department. Use [personal accounts](docs/portal.md) for instructors and students.
 - An empty department opens a sample preview. To enter your own data, open **排课数据** (Scheduling data) and import JSON or an [Excel workbook](docs/workbook.md). Selecting an Excel file sends it to the server for validation. Check the preview before applying it.
 - Each department keeps its own history. Once at least two departments have saved timetables for the same semester, open **全校联合排课** (Campus-wide scheduling). Review shared instructors and rooms by week, preview changes and save them in one transaction. All subsequent department edits and restores must pass campus-wide checks.
 
@@ -61,6 +63,18 @@ The solver checks overlapping teaching weeks, daily limits and travel between de
 ```sh
 cargo run --release --locked -p scheduler-cli --bin plan -- --joint examples/students/humanities.json examples/students/data.json
 ```
+
+## Add or drop courses after scheduling
+
+Open **全校联合排课 → 选课变更** and enter individual requests or import a [batch CSV](examples/changes/changes.csv). Check **只改选课，不调课** to test the updated roster against the exact saved times and rooms. If conflicts remain, clear the checkbox to let the solver move unlocked lessons across departments.
+
+The default mode favors fewer moved lessons. When two plans move the same number of lessons, it favors fewer student sessions at a new time, then fewer sessions with only a room change. The [two-department example](docs/enrollment-changes.md) shows how to review enrollment counts, capacity, instructor preferences and travel time before saving. The server commits the approved rosters and timetables in one transaction.
+
+## Cover an absence
+
+In **全校联合排课 → 请假与调课**, select the weeks and periods of an absence. The editor checks every participating department. Move an unlocked class to a specific time and room, request a new time in the same week or select a substitute for the original time and room. The solver freezes unrelated classes and weeks during the repair.
+
+Substitutes must be registered in the teaching department. The editor screens their campus-wide availability and ranks them by experience teaching a course of the same name, time preferences and workload. The scheduler must confirm teaching qualifications. Cancelling leave restores availability and keeps approved changes in place. See the [worked example](docs/temporary.md).
 
 ## Workspace
 

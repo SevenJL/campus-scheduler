@@ -91,6 +91,8 @@ fn union(target: &mut Vec<String>, incoming: &[String]) {
 
 fn merge_teacher(t: &mut Teacher, other: &Teacher) {
     t.max_daily = t.max_daily.min(other.max_daily);
+    // Leave is a weekly hard constraint; it must not erase normal preferences.
+    t.leave.extend_from_slice(&other.leave);
     union(&mut t.blocked, &other.blocked);
     union(&mut t.prefer, &other.prefer);
     union(&mut t.avoid, &other.avoid);

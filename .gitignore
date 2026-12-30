@@ -40,6 +40,7 @@ Thumbs.db
 *.csv
 !/examples/students/humanities.csv
 !/examples/students/data.csv
+!/examples/changes/changes.csv
 *.xlsx
 *.xls
 /排课配置*.json

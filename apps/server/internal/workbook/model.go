@@ -52,11 +52,17 @@ type room struct {
 }
 
 type teacher struct {
-	Name     string   `json:"name"`
-	MaxDaily int64    `json:"max_daily"`
-	Blocked  []string `json:"blocked"`
-	Prefer   []string `json:"prefer"`
-	Avoid    []string `json:"avoid"`
+	Name     string        `json:"name"`
+	MaxDaily int64         `json:"max_daily"`
+	Blocked  []string      `json:"blocked"`
+	Prefer   []string      `json:"prefer"`
+	Avoid    []string      `json:"avoid"`
+	Leave    []leaveRecord `json:"leave,omitempty"`
+}
+
+type leaveRecord struct {
+	Weeks []int    `json:"weeks"`
+	Slots []string `json:"slots"`
 }
 
 type group struct {
@@ -78,14 +84,15 @@ type placement struct {
 }
 
 type lesson struct {
-	ID      string     `json:"id"`
-	Course  string     `json:"course"`
-	Teacher string     `json:"teacher"`
-	Groups  []string   `json:"groups"`
-	Kind    string     `json:"kind"`
-	Weeks   []int      `json:"weeks"`
-	Allowed []string   `json:"allowed"`
-	Lock    *placement `json:"lock"`
+	ID       string     `json:"id"`
+	Course   string     `json:"course"`
+	Teacher  string     `json:"teacher"`
+	Groups   []string   `json:"groups"`
+	Kind     string     `json:"kind"`
+	Weeks    []int      `json:"weeks"`
+	Allowed  []string   `json:"allowed"`
+	Lock     *placement `json:"lock"`
+	SeriesID string     `json:"series_id,omitempty"`
 }
 
 type rule struct {
@@ -119,7 +126,7 @@ type table struct {
 
 func (t table) requiresRows() bool {
 	switch t.name {
-	case "规则", "课程强度", "学生选课", "班级":
+	case "规则", "课程强度", "学生选课", "班级", "教师请假", "临时课次":
 		return false
 	}
 	return true
@@ -137,6 +144,8 @@ func template() []table {
 		{"楼间步行", []string{"出发楼 / 到达楼（分钟）"}, 96, nil},
 		{"规则", []string{"规则编号", "规则类型", "等级", "启用", "阈值", "惩罚权重", "适用对象", "适用课程"}, 128, nil},
 		{"课程强度", []string{"课程名称", "每大节强度"}, 2048, nil},
+		{"教师请假", []string{"记录编号", "教师", "请假周次", "请假时段"}, 8192, nil},
+		{"临时课次", []string{"临时任务编号", "原任务编号"}, 200, nil},
 	}
 }
 
@@ -158,6 +167,22 @@ func (s school) tables() ([]table, error) {
 		case "教师":
 			for _, x := range s.Teachers {
 				t.add(x.Name, wide(x.MaxDaily), list(x.Blocked), list(x.Prefer), list(x.Avoid))
+			}
+		case "教师请假":
+			for _, x := range s.Teachers {
+				for _, entry := range x.Leave {
+					weeks := make([]string, len(entry.Weeks))
+					for j, w := range entry.Weeks {
+						weeks[j] = n(w)
+					}
+					t.add(n(len(t.rows)+1), x.Name, list(weeks), list(entry.Slots))
+				}
+			}
+		case "临时课次":
+			for _, x := range s.Lessons {
+				if x.SeriesID != "" {
+					t.add(x.ID, x.SeriesID)
+				}
 			}
 		case "班级":
 			for _, x := range s.Groups {
@@ -239,13 +264,35 @@ func (s *school) read(r *row) {
 			s.Rules = &[]rule{}
 		}
 	case "教师":
-		s.Teachers = append(s.Teachers, teacher{text(0), r.positive(1), r.slots(2), r.slots(3), r.slots(4)})
+		s.Teachers = append(s.Teachers, teacher{text(0), r.positive(1), r.slots(2), r.slots(3), r.slots(4), nil})
+	case "教师请假":
+		text(0)
+		name := text(1)
+		for i := range s.Teachers {
+			if s.Teachers[i].Name == name {
+				t := &s.Teachers[i]
+				t.Leave = append(t.Leave, leaveRecord{r.weeks(2, s.Weeks), r.slots(3)})
+				return
+			}
+		}
+		r.fail(1, "请先在教师表中登记此教师")
+	case "临时课次":
+		id, root := text(0), text(1)
+		child := slices.IndexFunc(s.Lessons, func(x lesson) bool { return x.ID == id })
+		parent := slices.IndexFunc(s.Lessons, func(x lesson) bool { return x.ID == root })
+		if child < 0 || slices.ContainsFunc(s.Lessons, func(x lesson) bool { return x.SeriesID == id }) {
+			r.fail(0, "请填写已登记且不作为其他任务来源的临时任务编号")
+		} else if parent < 0 || id == root || s.Lessons[parent].SeriesID != "" {
+			r.fail(1, "请填写已登记的原任务编号")
+		} else {
+			s.Lessons[child].SeriesID = root
+		}
 	case "班级":
 		s.Groups = append(s.Groups, group{text(0), r.positive(1), r.positive(2)})
 	case "教室":
 		s.Rooms = append(s.Rooms, room{text(0), text(1), r.positive(2), text(3), r.slots(4)})
 	case "教学任务":
-		x := lesson{text(0), text(1), text(2), items(3), text(4), r.weeks(5, s.Weeks), r.slots(6), nil}
+		x := lesson{text(0), text(1), text(2), items(3), text(4), r.weeks(5, s.Weeks), r.slots(6), nil, ""}
 		if r.cells[7] != "" || r.cells[8] != "" || r.cells[9] != "" {
 			x.Lock = &placement{num(7, 1, 5), num(8, 1, 10), text(9)}
 		}

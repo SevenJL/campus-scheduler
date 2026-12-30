@@ -10,7 +10,20 @@
 .joint-actions h2 svg { color: var(--accent); width: 22px; height: 22px }
 #jointRefresh { margin-left: auto }
 .online .joint-optimization { display: flex; align-items: center; cursor: pointer; padding: 8px 4px; gap: 6px }
-.online #jointOptimize { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer }
+.online .joint-optimization input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer }
+#jointEnrollmentDraft, #jointTemporaryDraft, .joint-impact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px }
+#jointEnrollmentDraft, #jointTemporaryDraft {
+  justify-content: space-between; padding: 12px 18px; border-radius: 10px;
+  background: #f0efff; color: #4137ae; font-size: 14px;
+}
+#jointEnrollmentDraft p, #jointTemporaryDraft p { margin-top: 3px }
+#jointChanges .joint-locate-week { display: block; padding: 0; height: auto; margin-top: 3px; font-size: 12px; white-space: normal; text-align: left; text-decoration: underline }
+#jointTeacherLeave { margin: 0 14px 12px; background: #fff4df; color: #874910; padding: 10px 12px; border-radius: 7px }
+.joint-leave-slot { display: block; padding: 8px; border-radius: 6px; background: #fff4df; color: #864311; font-size: 13px }
+.joint-impact { padding: 0 20px; font-size: 14px }
+.joint-impact strong { margin-left: 4px }
+.joint-impact button { padding: 0; margin-left: auto }
+#jointChanges > p { padding: 4px 20px 14px; font-size: 12px }
 #jointProtected, .joint-pass { color: #166753; font-size: 13px }
 #jointProtected { gap: 5px; padding: 5px 10px; border-radius: 20px; background: #dff4ec }
 .joint .joint-policy { margin-top: -10px }
@@ -37,7 +50,7 @@
 .joint-overview ul { padding: 0 24px 15px 40px; margin: 0; line-height: 1.85; font-size: 13px }
 .joint-scroll { overflow: auto }
 #jointChanges .joint-scroll { max-height: 336px }
-#jointChanges table { min-width: 680px; text-align: left }
+#jointChanges table { min-width: 910px; text-align: left }
 #jointChanges th, #jointChanges td { padding: 8px 16px; border-left: none }
 #jointChanges th { font-weight: 500 }
 #jointChanges td:last-child { color: var(--accent); font-weight: 600 }
@@ -85,6 +98,7 @@
 .joint-lesson.c0 { --edge: #7375d9 }
 .joint-lesson + .joint-lesson { margin-top: 5px }
 .joint-lesson b { font-size: 14px }
+.joint-lesson small { text-wrap: pretty }
 .joint-lesson b svg { width: 13px; height: 13px; vertical-align: -1px }
 .joint-lesson span, .joint-lesson small { display: block; font-size: 12px; margin-top: 3px; color: inherit }
 .joint-lesson .joint-trip { padding-top: 4px; margin-top: 5px; border-top: 1px solid #52619330 }
@@ -129,3 +143,15 @@
   #jointStudentWeek strong { width: 100% }
   .joint .joint-scroll tr > th:first-child { width: 84px }
 }
+#jointRequests span { padding: 1px 7px; border-radius: 12px; color: white; background: var(--accent); font-size: 12px }
+#reviewQueue { width: min(640px, 95vw) }
+.review-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+#reviewQueue article { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 14px }
+#reviewQueue article footer { margin-top: 12px }
+#reviewQueue small { color: var(--muted) }
+#reviewQueue .review-note { padding: 10px 14px; background: #f6f7fa; color: #27374d; border-radius: 8px }
+#reviewActive { padding: 0 0 10px; margin-bottom: 8px; border-bottom: 1px solid #dad7fb; white-space: pre-wrap }
+#reviewNote, #approvalNote { width: 100%; min-height: 80px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical }
+#jointTimetable thead th { height: auto; padding-block: 10px }
+#jointTimetable thead small { display: block; margin-top: 4px }
+#jointTimetable thead small.joint-makeup { color: #8e460e; font-weight: 600 }

@@ -1,0 +1,77 @@
+#temporaryEditor { width: 850px; overflow-wrap: anywhere }
+#temporaryEditor .heading { margin-bottom: 4px }
+#temporaryEditor .segmented { width: fit-content; margin: 14px 0 }
+#temporaryEditor p, #temporaryEditor h3 { margin: 0 }
+#temporaryEditor h3 { margin-right: auto; font-size: 15px }
+#temporaryEditor .temp-warning { color: #914609 }
+#temporaryEditor .temp-form { display: grid; gap: 13px; grid-template-columns: minmax(0, 1fr) }
+.temp-fields { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; align-items: end }
+.temp-fields > button { align-self: end; margin-bottom: 7px; justify-self: start }
+.temp-wide { grid-column: span 2 }
+.temp-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px }
+.temp-inline p { flex: 1 1 240px }
+.temp-inline strong { font-size: 13px }
+
+#temporarySlots {
+  display: grid; grid-template-columns: 134px repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center;
+  max-height: 245px; overflow-y: auto; padding: 3px; margin-top: -12px;
+}
+#temporarySlots > div { display: contents }
+#temporarySlots > button, #temporarySlots > span {
+  position: sticky; top: 0; z-index: 1; background: white; box-shadow: 0 0 0 3px white;
+}
+#temporarySlots > span { align-self: stretch }
+#temporarySlots span { display: flex; gap: 8px; font-size: 13px; align-items: center; justify-content: center }
+#temporarySlots button { height: 31px; font-size: 13px; color: var(--muted); padding: 0; background: #f7f8fb; border: 1px solid #e6e9f1 }
+#temporarySlots > button { border: 0; background: white; color: #404867; font-weight: 600 }
+#temporarySlots button:enabled:hover { background: #ececff; color: var(--accent) }
+#temporarySlots button[aria-pressed=true] { background: #e9e6ff; color: var(--accent); border-color: #bab4f2 }
+#temporarySavedLeave, #temporaryAffected, .temp-current { background: #f5f6fc; padding: 9px 13px; border-radius: 10px }
+#temporarySavedLeave { max-height: 124px; overflow: auto }
+#temporarySavedLeave button { white-space: normal; height: auto; min-height: 28px; text-align: left; background: transparent }
+#temporaryEditor .temp-current { color: #49418b }
+#temporaryAffected { margin-top: 12px }
+#temporaryCandidates summary { padding: 8px 0 4px }
+#temporaryExcluded { max-height: 124px; overflow: auto; margin-bottom: 6px }
+#temporaryExcluded p { color: #86451d; font-size: 12px }
+.temp-choices {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(214px, 100%), 1fr));
+  gap: 8px; max-height: 190px; overflow: auto; padding: 4px; margin: 4px -4px;
+}
+#temporaryCandidates button {
+  height: auto; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal;
+  min-width: 0; text-align: left; padding: 9px 12px; border-radius: 10px; font-size: 14px;
+}
+#temporaryCandidates button span { display: flex; align-items: center; gap: 6px; font-weight: 600 }
+#temporaryCandidates button[aria-pressed=true] { background: #f2f0ff; color: var(--accent); border-color: var(--accent) }
+#temporaryCandidates button[aria-pressed=true] small { color: #464280 }
+
+.temp-head { border-top: 1px solid var(--line); margin: 15px 0 8px; padding-top: 13px }
+.temp-scroll { max-height: 194px; overflow: auto }
+#temporaryList { border: 1px solid var(--line); border-radius: 10px }
+#temporaryList > p { padding: 10px 12px; text-align: center; background: #f8f9fd }
+.temp-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; font-size: 13px }
+.temp-item + .temp-item { border-top: 1px solid var(--line) }
+.temp-item > div { flex: 1; min-width: 0 }
+.temp-item span { flex: none; padding: 4px 7px; border-radius: 6px; font-size: 12px; background: #e0f2eb; color: #185a48 }
+.temp-item small { display: block; margin-top: 1px }
+#temporaryAffected .temp-item { padding-inline: 0 }
+#temporaryAffected .temp-item button { font-size: 13px; color: var(--accent); height: 34px }
+#temporaryEditor .temp-remove { width: 32px; height: 32px; flex: none }
+
+@media (max-width: 620px) {
+  #temporaryEditor { padding: 16px }
+  #temporaryEditor .segmented button { padding-inline: 8px }
+  #temporaryEditor .temp-inline { gap: 5px 8px }
+  .temp-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .temp-fields > :first-child:nth-last-child(3), .temp-fields > :last-child:nth-child(2),
+  .temp-fields > :first-child:nth-last-child(2), .temp-wide { grid-column: 1 / -1 }
+  #temporarySlots { grid-template-columns: 60px repeat(5, minmax(0, 1fr)); gap: 3px; max-height: 225px }
+  #temporarySlots span { flex-direction: column; gap: 0 }
+  #temporarySlots span small { font-size: 10px }
+  #temporarySlots button { height: 36px }
+  #temporaryEditor .temp-head svg { display: none }
+  .temp-item { padding: 8px; gap: 8px }
+  #temporaryAffected .temp-item { flex-wrap: wrap }
+  #temporaryAffected .temp-item button { padding-inline: 6px }
+}

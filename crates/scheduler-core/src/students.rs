@@ -38,6 +38,51 @@ struct Route {
     max_daily: usize,
 }
 
+// A temporary split changes an instructor or placement, never the course or
+// the roster. Series IDs are local to the department, including after import.
+fn check_series(
+    school: &School,
+    lessons: &HashMap<&str, usize>,
+) -> Result<Vec<(usize, usize)>, String> {
+    let mut links = Vec::new();
+    let mut occupied = HashMap::new();
+    for (child, part) in school.lessons.iter().enumerate() {
+        let Some(id) = &part.series_id else { continue };
+        let &root = lessons
+            .get(id.as_str())
+            .ok_or_else(|| format!("临时任务「{}」的原任务「{id}」不存在", part.id))?;
+        let original = &school.lessons[root];
+        if root == child || original.series_id.is_some() {
+            return Err(format!(
+                "临时任务「{}」须直接指向原任务，不能引用自身或其他临时任务",
+                part.id
+            ));
+        }
+        if part.course != original.course
+            || part.groups.len() != original.groups.len()
+            || part.groups.iter().any(|g| !original.groups.contains(g))
+        {
+            return Err(format!(
+                "临时任务「{}」的课程名和班级须与原任务「{id}」一致",
+                part.id
+            ));
+        }
+        let weeks = occupied
+            .entry(root)
+            .or_insert_with(|| original.weeks.iter().copied().collect::<HashSet<_>>());
+        for &w in &part.weeks {
+            if !weeks.insert(w) {
+                return Err(format!(
+                    "原任务「{id}」拆分后的授课周次重叠，请核对「{}」的第 {w} 周",
+                    part.id
+                ));
+            }
+        }
+        links.push((root, child));
+    }
+    Ok(links)
+}
+
 pub fn compile(
     school: &School,
     groups: &HashMap<&str, usize>,
@@ -54,6 +99,11 @@ pub fn compile(
     if school.students.len() > limit {
         return Err(format!("学生选课记录超过 {limit} 条，请核对学生人数"));
     }
+    let series = if buffers.is_none() {
+        check_series(school, lessons)?
+    } else {
+        Vec::new()
+    };
     let mut remaining: Vec<_> = school.groups.iter().map(|g| g.size).collect();
     let mut extra_seats = vec![0; lessons.len()];
     let mut curriculum = vec![Vec::new(); groups.len()];
@@ -117,6 +167,16 @@ pub fn compile(
             }
             extra_seats[li] += 1;
             route.meetings.push(li);
+        }
+        if !selected.is_empty() {
+            for &(root, child) in &series {
+                if selected.contains(&root) != selected.contains(&child) {
+                    return Err(format!(
+                        "学生「{id}」须同时选修或退选原任务「{}」及其全部临时任务，请核对「{}」",
+                        school.lessons[root].id, school.lessons[child].id
+                    ));
+                }
+            }
         }
     }
     let mut roster = Roster {

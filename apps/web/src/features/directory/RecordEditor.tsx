@@ -118,12 +118,13 @@ function LessonFields({ school, lesson }: { school: School; lesson?: Lesson }) {
 function StudentFields({ school, index }: Pick<Props, 'school' | 'index'>) {
   const student = school.students?.[index]
   const [group, setGroup] = useState(student?.group || '')
-  const [selected, setSelected] = useState(student?.lessons ?? [])
+  const [selected, setSelected] = useState(() => student?.lessons.filter(id =>
+    !school.lessons.find(l => l.id === id)?.series_id) ?? [])
   const [query, setQuery] = useState('')
   const keyword = query.trim().toLowerCase()
-  const shown = school.lessons.filter(lesson =>
+  const shown = school.lessons.filter(lesson => !lesson.series_id &&
     [lesson.id, lesson.course, lesson.teacher].some(value => value.toLowerCase().includes(keyword)))
-  const count = school.lessons.filter(l => l.groups.includes(group) || selected.includes(l.id)).length
+  const count = school.lessons.filter(l => !l.series_id && (l.groups.includes(group) || selected.includes(l.id))).length
   return (
     <>
       <label>学生编号
@@ -135,7 +136,7 @@ function StudentFields({ school, index }: Pick<Props, 'school' | 'index'>) {
           {school.groups.map(g => <option key={g.name} value={g.name}>{g.name}</option>)}
         </select>
       </label>
-      <p className="directory-span">学生自动参加所属班级的全部任务。跨院选课请在开课学院用相同编号登记，所属班级留空。请勿填写姓名或证件号。</p>
+      <p className="directory-span">学生自动参加所属班级的全部任务和所选任务的临时课次。跨院选课请在开课学院用相同编号登记，所属班级留空。请勿填写姓名或证件号。</p>
       <fieldset className="directory-span">
         <legend>选课任务 · 另选 {selected.length} 个，含随班共 {count} 个</legend>
         <input type="search" aria-label="搜索选课任务" placeholder="按编号、课程或教师筛选"

@@ -25,8 +25,13 @@ export interface Room {
   kind: string
   blocked: string[]
 }
+export interface TeacherLeave {
+  weeks: number[]
+  slots: string[]
+}
 export interface Teacher {
   name: string
+  leave?: TeacherLeave[]
   blocked: string[]
   prefer: string[]
   avoid: string[]
@@ -34,6 +39,7 @@ export interface Teacher {
 }
 export interface Lesson {
   id: string
+  series_id?: string
   course: string
   teacher: string
   groups: string[]
@@ -125,6 +131,7 @@ export interface JointDepartment {
 
 /** Latest committed plans for one campus, including departments with no plan. */
 export interface JointSchedule {
+  calendar?: TermCalendar | null
   departments: JointDepartment[]
   shared_teachers: string[]
   shared_rooms: string[]
@@ -137,6 +144,27 @@ export interface JointPreview extends JointSchedule {
   preview_id: string
 }
 
+export interface EnrollmentChange {
+  department_id: number
+  student_id: string
+  lesson_id: string
+  action: 'add' | 'drop'
+}
+
+export interface TemporaryAdjustment {
+  department_id: number
+  lesson_id: string
+  weeks: number[]
+  mode: 'auto' | 'move' | 'substitute'
+  placement?: Placement
+  substitute?: string
+}
+
+export interface TemporaryRequest {
+  leave?: TeacherLeave & { teacher: string; cancel?: boolean }
+  adjustments?: TemporaryAdjustment[]
+}
+
 /** The UI only depends on this boundary. The desktop adapter supplies local IPC. */
 export interface SchedulerService {
   sample(): Promise<School>
@@ -145,4 +173,72 @@ export interface SchedulerService {
   listHistory(): Promise<Summary[]>
   loadPlan(id: number | null): Promise<Project | null>
   restorePlan(school: School, assignments: Assignments): Promise<Project>
+}
+
+export interface PersonalSchedule {
+  calendar: TermCalendar | null
+  school_name: string
+  weeks: number
+  periods: Period[]
+  lessons: PersonalLesson[]
+  leave: TeacherLeave[]
+}
+
+export interface PersonalLesson extends Placement {
+  department_id: number
+  department: string
+  lesson_id: string
+  course: string
+  teacher: string
+  weeks: number[]
+  building: string
+  locked: boolean
+  allowed?: string[]
+  rooms?: string[]
+}
+
+export interface Notice {
+  id: number
+  title: string
+  body: string
+  created_at: string
+  read_at: string | null
+}
+
+export interface ScheduleRequest {
+  stages: ReviewStage[]
+  id: number
+  teacher: string
+  author: string
+  status: 'pending' | 'approved' | 'rejected' | 'withdrawn'
+  temporary: TemporaryRequest
+  note: string
+  summary: string
+  created_at: string
+  reviewed_at: string | null
+  reviewer: string | null
+  decision_note: string
+}
+
+export interface ReviewStage {
+  department_id: number
+  department: string
+  status: 'pending' | 'approved' | 'rejected' | 'skipped' | 'cancelled'
+  reviewer: string | null
+  reviewed_at: string | null
+  decision_note: string
+}
+
+export interface DepartmentRequest extends Pick<ScheduleRequest, 'id' | 'teacher' | 'summary' | 'note' | 'created_at' | 'status'> {
+  stage: ReviewStage
+}
+
+export interface TermCalendar {
+  name: string
+  start_date: string
+  weeks: number
+  version: number
+  holidays: { name: string; start_date: string; end_date: string }[]
+  makeups: { date: string; target: string; manual: boolean }[]
+  conflicts: string[]
 }

@@ -236,7 +236,7 @@ dependencies = [
 
 [[package]]
 name = "campus-scheduler"
-version = "0.6.0"
+version = "0.10.0"
 dependencies = [
  "scheduler-core",
  "scheduler-storage",
@@ -2453,7 +2453,7 @@ dependencies = [
 
 [[package]]
 name = "scheduler-cli"
-version = "0.6.0"
+version = "0.10.0"
 dependencies = [
  "scheduler-core",
  "serde",
@@ -2462,7 +2462,7 @@ dependencies = [
 
 [[package]]
 name = "scheduler-core"
-version = "0.6.0"
+version = "0.10.0"
 dependencies = [
  "rand",
  "serde",
@@ -2471,7 +2471,7 @@ dependencies = [
 
 [[package]]
 name = "scheduler-storage"
-version = "0.6.0"
+version = "0.10.0"
 dependencies = [
  "rand",
  "scheduler-core",

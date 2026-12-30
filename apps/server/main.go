@@ -92,7 +92,7 @@ func serve() error {
 	go func() { stopped <- srv.ListenAndServe() }()
 	workerDone := make(chan struct{})
 	go func() { defer close(workerDone); s.worker(ctx) }()
-	log.Printf("知序排课 v0.6.0  http://%s", srv.Addr)
+	log.Printf("知序排课 v0.10.0  http://%s", srv.Addr)
 	select {
 	case err = <-stopped:
 		cancel()
@@ -118,7 +118,7 @@ func initialize(ctx context.Context, db *pgxpool.Pool, engine, password string) 
 		return nil, errors.New("无法连接 PostgreSQL，请检查 DATABASE_URL 和数据库状态")
 	}
 	defer tx.Rollback(ctx)
-	if _, err = tx.Exec(ctx, schema); err != nil {
+	if _, err = tx.Exec(ctx, schema+"\n"+stageSchema+"\n"+calendarSchema+"\n"+workloadSchema); err != nil {
 		return nil, fmt.Errorf("创建数据库表失败。%w", err)
 	}
 	var exists bool
@@ -175,12 +175,26 @@ func (s *server) router(web string) http.Handler {
 			fail(c, 503, "数据库不可用")
 			return
 		}
-		c.JSON(200, gin.H{"status": "ok", "version": "0.6.0"})
+		c.JSON(200, gin.H{"status": "ok", "version": "0.10.0"})
 	})
 	api := r.Group("/api/v1")
 	api.POST("/login", s.login)
 	api.Use(s.authenticate)
 	api.POST("/logout", s.logout)
+	me := api.Group("/me", personalOnly)
+	me.GET("/portal", s.portal)
+	me.GET("/notifications", s.notifications)
+	me.POST("/notifications/:notice/read", s.readNotice)
+	me.GET("/requests", teacherOnly, s.myRequests)
+	me.POST("/requests", teacherOnly, s.submitRequest)
+	me.POST("/requests/:request/withdraw", teacherOnly, s.withdrawRequest)
+
+	s.workloadRoutes(api)
+	api.Use(staffOnly)
+	s.calendarRoutes(api)
+	api.GET("/schools/:school/requests/count", s.authorizeSchool, canEdit, s.pendingCount)
+	api.GET("/schools/:school/requests", s.authorizeSchool, canEdit, s.schoolRequests)
+	api.POST("/schools/:school/requests/:request/reject", s.authorizeSchool, canEdit, s.rejectRequest)
 	api.GET("/sample", func(c *gin.Context) { raw(c, s.sample) })
 	api.GET("/schools", s.schools)
 	api.POST("/schools", adminOnly, s.createSchool)
@@ -188,11 +202,14 @@ func (s *server) router(web string) http.Handler {
 	api.GET("/users", adminOnly, s.users)
 	api.POST("/users", adminOnly, s.createUser)
 	api.POST("/users/role", adminOnly, s.changeRole)
-	joint := api.Group("/schools/:school/joint", s.authorizeSchool)
+	api.POST("/users/access", adminOnly, s.setDepartmentAccess)
+	joint := api.Group("/schools/:school/joint", s.authorizeSchool, schoolWide)
 	joint.GET("", s.jointCurrent)
 	joint.POST("/preview", canEdit, s.jointPreview)
 	joint.POST("/apply", canEdit, s.jointApply)
 	d := api.Group("/departments/:department", s.authorizeDepartment)
+	d.GET("/requests", s.departmentRequests)
+	d.POST("/requests/:request/review", s.reviewDepartment)
 	d.GET("/history", s.history)
 	d.GET("/plans/:version", s.load)
 	d.Use(canEdit)
@@ -211,7 +228,7 @@ func fail(c *gin.Context, status int, message string) {
 func raw(c *gin.Context, value []byte) { c.Data(200, "application/json; charset=utf-8", value) }
 func problem(c *gin.Context, err error) {
 	var pg *pgconn.PgError
-	if errors.Is(err, errCampusChanged) || errors.Is(err, errPreviewGone) || errors.Is(err, errJointConflict) {
+	if errors.Is(err, errCalendarChanged) || errors.Is(err, errStagePending) || errors.Is(err, errCalendarLength) || errors.Is(err, errRequestChanged) || errors.Is(err, errCampusChanged) || errors.Is(err, errPreviewGone) || errors.Is(err, errJointConflict) {
 		fail(c, 409, err.Error())
 		return
 	}
@@ -226,6 +243,10 @@ func problem(c *gin.Context, err error) {
 	if errors.As(err, &pg) {
 		switch pg.Code {
 		case "23505":
+			if pg.ConstraintName == "personal_identity" {
+				fail(c, 409, "该教师或学号已有个人账号")
+				return
+			}
 			fail(c, 409, "该名称已存在")
 			return
 		case "23503":

@@ -1,0 +1,96 @@
+#portal main {
+  min-height: 0; max-width: 1480px; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere;
+}
+#portal nav { margin-left: 6px }
+#portal .account-name { flex-shrink: 0 }
+#portal .row { flex-wrap: wrap }
+#portalUnread {
+  min-width: 22px; border-radius: 12px; padding: 2px 6px; line-height: 1.4;
+  color: var(--accent); background: #eeedff; font-weight: 650;
+}
+.portal-caption { color: var(--muted); font-size: 13px }
+.portal-actions .portal-caption { margin-right: auto }
+.portal-empty { padding: 18px 21px; border-top: 1px solid var(--line) }
+#portalTimetable .toolbar { flex-wrap: wrap }
+#portalWeek { width: auto; padding: 0 6px; border-color: transparent }
+#portalTimetable thead th:first-child { width: 102px }
+#portalTimetable td { height: 94px }
+#portalTimetable .lesson { display: flex; height: auto; padding-inline: 11px }
+#portalTimetable .lesson + .lesson { margin-top: 5px }
+#portalTimetable .lesson small { flex-wrap: wrap; text-align: left }
+.portal-conflict { display: block; color: #9f3140; padding: 4px }
+.portal-mobile-time { display: none }
+
+.portal-request, .portal-notice {
+  border-top: 1px solid var(--line); padding: 16px 21px; display: grid; gap: 8px; overflow-wrap: anywhere;
+}
+.portal-request button, .portal-notice button { margin-left: auto }
+.portal-request strong, .portal-request p, .portal-notice p { white-space: pre-line; margin: 0 }
+.portal-decision { color: #1b263e }
+.portal-status {
+  color: var(--muted); font-size: 12px; font-weight: 600; border-radius: 8px;
+  background: #f1f2f6; padding: 4px 9px;
+}
+.portal-request[data-status="pending"] .portal-status { background: #fff4e1; color: #854601 }
+.portal-request[data-status="approved"] .portal-status { background: #e3f7f0; color: #146454 }
+.portal-request[data-status="rejected"] .portal-status { background: #fff1f3; color: #9f3140 }
+#portalNotices { width: 620px }
+#portalNotices h2 { margin-right: auto }
+.portal-notice { padding: 16px 0 }
+.portal-notice[data-read="false"] strong { color: var(--accent) }
+
+#requestDialog { width: 630px }
+#requestDialog fieldset {
+  margin: 0; padding: 0; border: none; min-width: 0; display: grid; gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#requestDialog p, #requestDialog footer, #requestDialog fieldset .heading { margin: 0 }
+#requestDialog textarea {
+  resize: vertical; padding: 10px 12px; border: 1px solid #dce0e9; border-radius: 8px;
+  min-width: 0; font-weight: 400; font-size: 14px;
+}
+.request-fields { display: grid; grid-template-columns: 3fr 2fr; gap: 12px }
+#requestDialog .link { white-space: normal; height: auto; min-height: 26px; text-align: left; overflow-wrap: anywhere }
+#requestSlots th, #requestSlots td { border: none; padding: 2px }
+#requestSlots th { height: 30px }
+#requestSlots thead th:first-child { width: 80px }
+#requestSlots th small { margin-top: 0 }
+#requestSlots button { padding: 0; width: 100%; font-size: 12px; height: 38px; color: var(--muted) }
+#requestSlots button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; background: #eeedff }
+
+@media (max-width: 830px) {
+  #portal nav { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #portal .account-name { text-align: right; max-width: 45vw }
+  #portalTimetable .toolbar .portal-caption { width: 100% }
+  #portalExport { margin-left: auto }
+  #portalTimetable .week { margin: 0 }
+  #portalTimetable table { display: block }
+  #portalTimetable thead, #portalTimetable tbody th, #portalTimetable td:not(.occupied) { display: none }
+  #portalTimetable tbody { display: flex; flex-direction: column }
+  #portalTimetable tr { display: contents }
+  #portalTimetable td { display: block; height: auto; border-left: none; padding: 12px; text-align: left }
+  .portal-mobile-time { display: block; margin-bottom: 6px }
+  .portal-notice, .portal-request { gap: 6px }
+  .portal-request { padding: 12px }
+}
+@media (max-width: 560px) {
+  #portal .account-name { flex: 1 }
+  #portal dialog { padding: 16px }
+  .portal-actions .portal-caption { width: 100% }
+  #portalApply { margin-left: auto }
+  #portalTimetable .week { gap: 0 }
+  #portalExport { font-size: 12px; padding-inline: 8px }
+  .request-fields { grid-template-columns: minmax(0, 1fr) }
+  #requestSlots th, #requestSlots td { padding: 1px }
+  #requestSlots thead th:first-child { width: 66px }
+  #requestSlots button { font-size: 11px }
+}
+#portalCalendar { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 10px 20px; border-top: 1px solid var(--line); font-size: 13px }
+#portalCalendar strong { color: var(--muted); font-weight: 500 }
+#portalCalendar span, #portalTimetable th.makeup-day { color: #463da8 }
+#portalTimetable td[data-holiday] { background: #fafafa; color: var(--muted) }
+#portalTimetable td[data-makeup] { background: #fcfbff }
+#portalTimetable thead small { display: block; margin-top: 3px }
+#portalTimetable thead th { height: auto; padding: 10px 2px }
+.request-dates { display: block; border: 0; border-radius: 8px; padding: 10px 14px; background: #f3f2ff; color: #463da8; font-size: 13px }
+.request-dates div { margin-top: 6px }

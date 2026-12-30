@@ -1,9 +1,17 @@
 import type {
-  Assignments, JointPreview, JointSchedule, Project, RuleResult, SchedulerService, School, Summary,
+  DepartmentRequest, TermCalendar, Notice, PersonalSchedule, ScheduleRequest, Assignments, EnrollmentChange, JointPreview, JointSchedule, Project, RuleResult, SchedulerService, School, Summary, TemporaryRequest,
 } from '@campus/contracts'
+import type { WorkloadReport, SettlementInput, ReversalInput } from '../features/workload/types'
 import type { Workspace } from './startup'
 
-export type User = { username: string; role: 'admin' | 'editor' | 'viewer'; school_id: number | null }
+export type User = {
+  username: string
+  role: 'admin' | 'editor' | 'viewer' | 'teacher' | 'student' | 'department' | 'department_viewer'
+  binding?: string
+  department_id?: number
+  school_id: number | null
+  enabled: boolean
+}
 export type Department = { id: number; name: string }
 export type Campus = { id: number; name: string; departments: Department[] }
 export type Workbook = {
@@ -20,7 +28,7 @@ export type DepartmentWorkspace = {
 type Login = { token: string; user: User }
 type Job = { id: number; status: 'queued' | 'running' | 'succeeded' | 'failed'; project?: Project; error?: string }
 
-export const roles = { admin: '管理员', editor: '排课员', viewer: '只读' }
+export const roles = { admin: '管理员', editor: '排课员', viewer: '只读', teacher: '教师', student: '学生', department: '学院教务', department_viewer: '学院只读' }
 export const server = '__TAURI_INTERNALS__' in window ? 'http://127.0.0.1:8790' : window.location.origin
 export const message = (err: unknown) => err instanceof Error ? err.message : String(err)
 
@@ -118,20 +126,51 @@ export async function login(username: string, password: string, expired: () => v
 
   return {
     user, open,
+    portal: () => query<PersonalSchedule>('/me/portal'),
+    notifications: () => query<Notice[]>('/me/notifications'),
+    readNotice: (id: number) => query<unknown>('/me/notifications/' + id + '/read', {}),
+    myRequests: () => query<ScheduleRequest[]>('/me/requests'),
+    submitRequest: (temporary: TemporaryRequest, note: string, calendar_version: number) =>
+      query<ScheduleRequest>('/me/requests', { temporary, note, calendar_version }),
+    withdrawRequest: (id: number) => query<unknown>('/me/requests/' + id + '/withdraw', {}),
+    departmentRequests: (department: number) => query<DepartmentRequest[]>('/departments/' + department + '/requests'),
+    reviewDepartment: (department: number, id: number, decision: 'approve' | 'reject', decision_note: string) =>
+      query<unknown>('/departments/' + department + '/requests/' + id + '/review', { decision, decision_note }),
+    calendar: (school: number) => query<TermCalendar | null>('/schools/' + school + '/calendar'),
+    previewCalendar: (school: number, calendar: TermCalendar) =>
+      query<TermCalendar>('/schools/' + school + '/calendar/preview', calendar),
+    saveCalendar: (school: number, calendar: TermCalendar) =>
+      query<TermCalendar>('/schools/' + school + '/calendar', calendar),
+    workload: (school?: number) =>
+      query<WorkloadReport>(school ? '/schools/' + school + '/workload' : '/me/workload'),
+    settleWorkload: (school: number, input: SettlementInput) =>
+      query<unknown>('/schools/' + school + '/workload/settle', input),
+    reverseWorkload: (school: number, input: ReversalInput) =>
+      query<unknown>('/schools/' + school + '/workload/reverse', input),
+    pendingCount: (school: number) => query<number>('/schools/' + school + '/requests/count'),
+    schoolRequests: (school: number) => query<ScheduleRequest[]>('/schools/' + school + '/requests'),
+    rejectRequest: (school: number, id: number, decision_note: string) =>
+      query<unknown>('/schools/' + school + '/requests/' + id + '/reject', { decision_note }),
     joint: (school: number) => query<JointSchedule>('/schools/' + school + '/joint'),
-    previewJoint: (school: number, current: JointSchedule, optimize = false) =>
+    previewJoint: (school: number, current: JointSchedule, optimize = false,
+      changes: EnrollmentChange[] = [], keepSchedule = false, temporary?: TemporaryRequest, request_id?: number) =>
       query<JointPreview>('/schools/' + school + '/joint/preview', {
         optimize,
+        keep_schedule: keepSchedule || undefined,
+        enrollment_changes: changes.length ? changes : undefined,
+        temporary, request_id,
         versions: current.departments.map(({ id, version }) => ({ id, version })),
       }),
-    applyJoint: (school: number, preview_id: string) =>
-      query<JointSchedule>('/schools/' + school + '/joint/apply', { preview_id }),
+    applyJoint: (school: number, preview_id: string, decision_note?: string) =>
+      query<JointSchedule>('/schools/' + school + '/joint/apply', { preview_id, decision_note }),
     schools: () => query<Campus[]>('/schools'),
     createSchool: (name: string) => query<Campus>('/schools', { name }),
     createDepartment: (id: number, name: string) => query<Department>('/schools/' + id + '/departments', { name }),
     users: () => query<User[]>('/users'),
-    createUser: (username: string, password: string, role: string, school_id: number) =>
-      query<User>('/users', { username, password, role, school_id }),
+    createUser: (username: string, password: string, role: string, school_id: number, binding?: string, department_id?: number) =>
+      query<User>('/users', { username, password, role, school_id, binding, department_id }),
+    setDepartmentAccess: ({ username, school_id, department_id, enabled }: User) =>
+      query<User>('/users/access', { username, school_id, department_id, enabled: !enabled }),
     changeRole: (account: User, role: 'editor' | 'viewer') =>
       query<User>('/users/role', { username: account.username, school_id: account.school_id, role }),
     logout: () => request('/logout', {}, token),

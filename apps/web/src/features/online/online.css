@@ -32,7 +32,7 @@
 .board h2 { font-size: 21px }
 .board h3 { display: flex; align-items: center; margin: 0; gap: 8px; font-size: 16px; overflow-wrap: anywhere }
 .board h3 svg { color: var(--accent); width: 19px; height: 19px }
-.board section { display: flex; flex-direction: column; gap: 18px; padding: 24px }
+.board > section { display: flex; flex-direction: column; gap: 18px; padding: 24px }
 .board section p { overflow-wrap: anywhere }
 .board .heading button { background: transparent }
 .board .row { align-items: end }
@@ -41,6 +41,7 @@
 #joint { color: var(--accent); background: #f5f4ff; border-color: #d9d6fb }
 #joint:enabled:hover { background: #eae8ff }
 .new-user { display: grid; grid-template-columns: 2fr 2fr 1fr auto; gap: 10px; align-items: end }
+@media (min-width: 901px) { .new-user.personal { grid-template-columns: 1.3fr 1.3fr 1fr 1.2fr auto } }
 .members ul { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none }
 .members ul:empty { display: none }
 .members li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); overflow-wrap: anywhere }
@@ -77,3 +78,17 @@
   .new-user { grid-template-columns: 1fr }
   .online .account-name { max-width: 100%; flex: 1 }
 }
+#departmentQueue { width: min(650px, 95vw) }
+#departmentQueue .row { flex-wrap: wrap; justify-content: space-between; align-items: center }
+#departmentQueue small { color: var(--muted) }
+#departmentQueue article { margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 10px }
+#departmentNote { resize: vertical; min-height: 75px; border: 1px solid var(--line); border-radius: 8px; padding: 10px }
+#departmentQueue footer { margin-top: 12px }
+.review-progress { display: grid; gap: 6px; margin: 10px 0; padding: 0; list-style: none; font-size: 13px }
+.review-progress li { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: baseline; padding: 7px 12px; border-left: 3px solid #bbc2cb; background: #f6f7fa }
+.review-progress li[data-stage="approved"] { border-color: #33a884; color: #17684d }
+.review-progress li[data-stage="rejected"] { border-color: #ce5c75; color: #992640 }
+.review-progress li[data-stage="pending"] { border-color: #d09030; color: #815316 }
+.review-progress li[data-stage="school"] { border-color: var(--accent); color: #473cbd }
+.review-progress li div { flex-basis: 100%; white-space: pre-line; color: #394661 }
+.review-progress li small { color: var(--muted); font-size: 12px }

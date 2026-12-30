@@ -1,9 +1,13 @@
-# 知序排课 v0.6.0 · Windows x64 使用说明
+# 知序排课 · Windows x64 使用说明
 
-从 [GitHub 发布页](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.6.0)下载 `campus-scheduler-v0.6.0-windows-x64.zip` 和 `SHA256SUMS.txt`。压缩包包含未签名的 Windows x64 程序。可以在下载目录用 PowerShell 计算 SHA-256，与校验文件核对。
+**v0.10.0**新增[多级审批、学院权限、学期校历、假日补课和代课结算](term.md)，包含[个人门户](portal.md)和[临时调课](temporary.md)。请先使用 `SHA256SUMS.txt` 校验压缩包，再完整解压。新功能需要启动下方的学校工作区。已有服务升级前请先[备份和检查数据库权限](server.md)。
+
+## 获取 v0.10.0 正式版
+
+从 [GitHub 发布页](https://github.com/SevenJL/campus-scheduler/releases/tag/v0.10.0)下载 `campus-scheduler-v0.10.0-windows-x64.zip` 和 `SHA256SUMS.txt`。压缩包包含未签名的 Windows x64 程序。可以在下载目录用 PowerShell 计算 SHA-256，与校验文件核对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\campus-scheduler-v0.6.0-windows-x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\campus-scheduler-v0.10.0-windows-x64.zip
 Get-Content -LiteralPath .\SHA256SUMS.txt
 ```
 
@@ -35,6 +39,6 @@ $env:SCHEDULER_WEB = (Resolve-Path -LiteralPath .\web).Path
 .\campus-server.exe
 ```
 
-服务启动后用浏览器打开 [本机学校工作区](http://127.0.0.1:8790)，或在桌面端点击「联网」。按 Ctrl+C 停止服务，关闭用于启动的 PowerShell 窗口。联网与离线数据分别保存。学校只读账号可以查看全校学生名册，请只分配给有权限的教务人员。
+服务启动后用浏览器打开 [本机学校工作区](http://127.0.0.1:8790)，或在桌面端点击「联网」。按 Ctrl+C 停止服务，关闭用于启动的 PowerShell 窗口。联网与离线数据分别保存。请先保存学院课表，再为师生创建教师或学生个人账号。学校只读账号可以查看全校学生名册，请只分配给有权限的教务人员。
 
-[操作指南](guide.md) · [联合排课](joint.md) · [学生选课](students.md) · [Excel 工作簿](workbook.md) · [服务端和部署](server.md)
+[操作指南](guide.md) · [学院会签与代课结算](term.md) · [联合排课](joint.md) · [学生选课](students.md) · [跨院补退选](enrollment-changes.md) · [Excel 工作簿](workbook.md) · [服务端和部署](server.md)

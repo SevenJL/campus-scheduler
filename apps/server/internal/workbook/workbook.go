@@ -29,6 +29,8 @@ func guide() table {
 	t.add("所属班级", "学生自动参加所属班级的所有课。跨院选课时，在开课学院用同一编号登记，所属班级留空。")
 	t.add("选课任务编号", "只列本院教学任务编号，用英文逗号分隔。未填所属班级时至少选一个任务。")
 	t.add("个人选修课", "仅按个人选课的任务可留空上课班级，须在学生选课表中至少有一人选择该任务。")
+	t.add("教师请假", "每条记录使用唯一编号。可填写多个周次和时段，时段留空表示整周请假。")
+	t.add("临时课次", "从原任务拆出的临时任务与原任务使用不同周次。选课名册应保留两者的编号。")
 	t.add("列表", "多个值用英文逗号分隔，名称本身含英文逗号时用英文双引号包围。")
 	t.add("周次", "从 1 开始，可填 1-16，也可以填 1,3,5,7 或 1-4,6,8。")
 	t.add("时段", "星期-大节，例如 2-1 是周二第 1 大节。填入多个时段时用英文逗号分隔。")
@@ -233,9 +235,8 @@ func Import(data []byte) (json.RawMessage, error) {
 	s := school{Groups: []group{}, Intensity: map[string]int{}}
 	budget := maxText
 	for _, tab := range tabs {
-		// Existing templates predate individual enrollments. If present, the
-		// new sheet goes through the same strict validation as all the others.
-		if tab.name == "学生选课" && !slices.Contains(sheets, tab.name) {
+		// These sheets were added after the first template.
+		if (tab.name == "学生选课" || tab.name == "教师请假" || tab.name == "临时课次") && !slices.Contains(sheets, tab.name) {
 			continue
 		}
 		if err := readTable(f, tab, &s, &budget); err != nil {

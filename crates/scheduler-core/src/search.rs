@@ -46,14 +46,15 @@ impl Search<'_> {
         let Some((i, mut options)) = next else {
             return Ok(Branch::Done);
         };
-        // Start with the previous placement, then prefer low teacher loss
-        // and days on which this group has fewer lessons.
+        // When a class outgrows its room, try another room at the same time
+        // before changing everyone's calendar.
         let t = &pb.tasks[i];
         let loads: [usize; DAYS] =
             std::array::from_fn(|d| t.people.iter().map(|&p| cal.rows[p * DAYS + d].len()).sum());
         options.sort_by_key(|&c| {
             (
                 self.previous[i] != Some(c),
+                self.previous[i].is_some_and(|old| old.slot != c.slot),
                 pb.loss[t.teacher][c.slot],
                 loads[c.slot / pb.periods],
             )
@@ -113,7 +114,8 @@ fn repair(
     if retained.is_empty() {
         return None;
     }
-    retained.sort_by_key(|&(size, _, _)| size);
+    // For equally constrained courses try to preserve the larger commitment.
+    retained.sort_by_key(|&(size, i, _)| (size, std::cmp::Reverse(pb.tasks[i].attendance)));
     let mut trial = fixed.clone();
     for (_, i, c) in retained {
         if Instant::now() >= deadline {
@@ -171,12 +173,31 @@ pub fn construct(pb: &Problem, previous: &[Option<Choice>]) -> Result<Calendar, 
     Ok(cal)
 }
 
-fn changes(cal: &Calendar, previous: &[Option<Choice>]) -> usize {
-    previous
-        .iter()
-        .zip(&cal.placed)
-        .filter(|(was, now)| was.is_some() && was != now)
-        .count()
+// Lexicographic order: number of affected lessons, student sessions moved to
+// a new time, then sessions that only need a room change.
+#[derive(Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Disruption {
+    lessons: usize,
+    rescheduled: u64,
+    relocated: u64,
+}
+
+fn changes(pb: &Problem, cal: &Calendar, previous: &[Option<Choice>]) -> Disruption {
+    let mut impact = Disruption::default();
+    for (i, &old) in previous.iter().enumerate() {
+        let Some(old) = old else { continue };
+        let new = cal.get(i);
+        if old == new {
+            continue;
+        }
+        impact.lessons += 1;
+        if old.slot != new.slot {
+            impact.rescheduled += pb.tasks[i].attendance;
+        } else {
+            impact.relocated += pb.tasks[i].attendance;
+        }
+    }
+    impact
 }
 
 fn room_at(task: &Task, slot: usize, rng: &mut SmallRng) -> Option<Choice> {
@@ -234,7 +255,7 @@ pub fn improve(
     if free.is_empty()
         || goal == Goal::Stability
             && previous.iter().all(Option::is_some)
-            && changes(&cal, previous) == 0
+            && changes(pb, &cal, previous).lessons == 0
         || (w.teacher + w.travel + w.rhythm == 0 && previous.iter().all(Option::is_none))
     {
         return (cal, 1);
@@ -243,14 +264,18 @@ pub fn improve(
     let mut best = cal.clone();
     // In quality mode movement breaks ties only. Keep the starting plan as
     // an incumbent so a valid timetable can never be replaced by a worse one.
-    let rank = |cal: &Calendar, moved: usize| {
+    let rank = |cal: &Calendar, moved: Disruption| {
         (
-            if goal == Goal::Stability { moved } else { 0 },
+            if goal == Goal::Stability {
+                moved
+            } else {
+                Disruption::default()
+            },
             Score::compute(pb, cal, false).cost,
             moved,
         )
     };
-    let mut current = rank(&cal, changes(&cal, previous));
+    let mut current = rank(&cal, changes(pb, &cal, previous));
     let mut best_value = current;
     let mut evaluations = 1;
     let deadline = Instant::now() + Duration::from_millis(1200);
@@ -275,8 +300,8 @@ pub fn improve(
             true
         });
         if feasible {
-            let moved = changes(&cal, previous);
-            if goal == Goal::Quality || moved <= current.0 {
+            let moved = changes(pb, &cal, previous);
+            if goal == Goal::Quality || moved.lessons <= current.0.lessons {
                 let value = rank(&cal, moved);
                 evaluations += 1;
                 let temp = temperature * (1.0 - step as f64 / attempts as f64).powi(2);

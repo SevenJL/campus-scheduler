@@ -1,12 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, BookOpen, Building2, GraduationCap, Laptop, LogOut, Network, Plus, UsersRound } from 'lucide-react'
+import { CalendarDays, ChartNoAxesCombined, ArrowRight, BookOpen, Building2, GraduationCap, Laptop, LogOut, Network, Plus, UsersRound } from 'lucide-react'
 import App from '../../App'
 import {
   login, message, roles, server,
   type Campus, type DepartmentWorkspace, type Session, type User,
 } from '../../services/server'
+import DepartmentReviews from './DepartmentReviews'
 import './online.css'
 
+const CalendarDialog = lazy(() => import('../calendar/CalendarDialog'))
+const WorkloadDialog = lazy(() => import('../workload/WorkloadDialog'))
+
+const Portal = lazy(() => import('../portal/Portal'))
 const JointWorkspace = lazy(() => import('../joint/JointWorkspace'))
 
 type Offline = { onOffline?: () => void }
@@ -33,7 +38,7 @@ function SignIn({ onOffline, onLogin, onExpired, notice }: Offline & Connect) {
         <div className="row"><span className="mark"><BookOpen /></span><h1>知序排课</h1></div>
         <div>
           <h2>登录学校工作区</h2>
-          <p>使用学校分配的账号访问学院课表。</p>
+          <p>使用学校分配的账号进入教务工作区或个人课表。</p>
         </div>
         <label>用户名<input id="username" name="username" required autoComplete="username" /></label>
         <label>密码<input id="password" name="password" required type="password" autoComplete="current-password" /></label>
@@ -59,28 +64,37 @@ type BoardProps = {
   onLogout: () => void
 }
 
-function Member({ user, pending, change }: {
+function Member({ user, pending, change, scope, toggle }: {
+  scope?: string
+  toggle: () => void
   user: User
   pending: boolean
   change: (role: 'editor' | 'viewer') => void
 }) {
   const [confirm, setConfirm] = useState(false)
   const next = user.role === 'editor' ? 'viewer' : 'editor'
+  const action = user.department_id ? (user.enabled ? '停用' : '启用') : '改为' + roles[next]
   return (
     <li>
       <strong>{user.username}</strong>
-      <span>{roles[user.role]}</span>
-      {confirm ? <>
-        <span>更改后需重新登录</span>
+      {scope && <span>{scope}</span>}
+      <span>{roles[user.role]}{!user.enabled && ' · 已停用'}</span>
+      {user.binding ? <span>{user.binding}</span> : confirm ? <>
+        <span>{user.role === 'department' && user.enabled ? '待审任务保留，请安排本院其他教务接替' : '更改后需重新登录'}</span>
         <button disabled={pending} onClick={() => setConfirm(false)}>取消</button>
-        <button className="primary" disabled={pending} onClick={() => change(next)}>确认改为{roles[next]}</button>
-      </> : <button disabled={pending} onClick={() => setConfirm(true)}>改为{roles[next]}</button>}
+        <button className="primary" disabled={pending} onClick={() => user.department_id ? toggle() : change(next)}>确认{action}</button>
+      </> : <button disabled={pending} onClick={() => setConfirm(true)}>{action}</button>}
     </li>
   )
 }
 
 function Board({ session, selected, onOpen, progress, onLogout }: BoardProps) {
   const admin = session.user.role === 'admin'
+  const scoped = !!session.user.department_id
+  const [dialog, setDialog] = useState<'calendar' | 'workload'>()
+  const [newRole, setNewRole] = useState('viewer')
+  const personal = newRole === 'teacher' || newRole === 'student'
+  const newScoped = newRole === 'department' || newRole === 'department_viewer'
   const [schools, setSchools] = useState<Campus[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [campusID, setCampusID] = useState(selected?.campus)
@@ -132,7 +146,10 @@ function Board({ session, selected, onOpen, progress, onLogout }: BoardProps) {
           if ([...password.trim()].length < 10 || new TextEncoder().encode(password).length > 72) {
             throw new Error('初始密码至少 10 个字符，最多 72 字节。')
           }
-          const created = await session.createUser(name, password, String(fields.get('role')), campus.id)
+          const created = await session.createUser(name, password, newRole, campus.id,
+            personal ? String(fields.get('binding')) : undefined,
+            newScoped ? Number(fields.get('department_id')) : undefined)
+          setNewRole('viewer')
           form.reset()
           setUsers(rows => [...rows, created])
           setInfo('已为' + campus.name + '添加账号 ' + name)
@@ -171,7 +188,7 @@ function Board({ session, selected, onOpen, progress, onLogout }: BoardProps) {
       </header>
       <div className={'board' + (admin ? ' admin' : '')}>
         <div className="heading">
-          <h2>学校工作区</h2>
+          <h2>{scoped ? '学院工作区' : '学校工作区'}</h2>
           <button className="link" disabled={pending} onClick={() => { clear(); setPending(true); setReload(n => n + 1) }}>
             刷新列表
           </button>
@@ -194,16 +211,25 @@ function Board({ session, selected, onOpen, progress, onLogout }: BoardProps) {
               {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </label>
-          <p>{department ? '进入后打开学院最新课表。各学院的课表与历史版本分别保存。'
+          <p>{scoped ? (session.user.role === 'department' ? '可查阅本院课表、工作量和处理教师初审。校级终审后课表生效。' : '可查看本院课表、历史版本和学校校历。') :
+            department ? '进入后打开学院最新课表。各学院的课表与历史版本分别保存。'
             : pending ? '正在加载…' : admin ? '请先创建学校和学院。' : '请联系管理员为学校添加学院。'}</p>
           <div className="board-actions">
             <button id="openDepartment" className="primary" disabled={pending || !department}
               onClick={() => run(async () => onOpen(await session.open(campus, department, progress), campus.id, department.id))}>
               {pending ? '请稍候…' : '打开课表'}<ArrowRight />
             </button>
-            <button id="joint" disabled={pending || !campus} onClick={() => setJoint(true)}>
+            {!scoped && <button id="joint" disabled={pending || !campus} onClick={() => setJoint(true)}>
               <Network />全校联合排课
+            </button>}
+            {session.user.role === 'department' && department && <DepartmentReviews session={session} department={department} />}
+            <button id="calendar" disabled={pending || !campus} onClick={() => setDialog('calendar')}>
+              <CalendarDays />学期校历
             </button>
+            {(admin || session.user.role === 'editor' || session.user.role === 'department') &&
+              <button id="workload" disabled={pending || !campus} onClick={() => setDialog('workload')}>
+                <ChartNoAxesCombined />教师工作量
+              </button>}
           </div>
         </section>
         {admin && <>
@@ -221,20 +247,38 @@ function Board({ session, selected, onOpen, progress, onLogout }: BoardProps) {
           </section>
           <section className="panel members">
             <h3><UsersRound />{campus?.name ?? '学校'} · 账号管理</h3>
-            <form onSubmit={create('user')} key={campus?.id} className="new-user">
+            <form onSubmit={create('user')} key={campus?.id} className={personal || newScoped ? "new-user personal" : "new-user"}>
               <label>用户名<input id="newUsername" name="name" autoComplete="off" required disabled={pending || !campus} /></label>
               <label>初始密码<input id="newPassword" name="password" type="password" autoComplete="new-password" placeholder="至少 10 个字符"
                 required disabled={pending || !campus} /></label>
               <label>访问权限
-                <select id="newRole" name="role" disabled={pending || !campus}>
+                <select id="newRole" name="role" value={newRole} onChange={e => setNewRole(e.target.value)} disabled={pending || !campus}>
                   <option value="viewer">只读</option><option value="editor">排课员</option>
+                  <option value="department">学院教务</option><option value="department_viewer">学院只读</option>
+                  <option value="teacher">教师</option><option value="student">学生</option>
                 </select>
               </label>
-              <button id="createUser" disabled={pending || !campus}><Plus />添加账号</button>
+              {newScoped && <label>所属学院
+                <select id="newDepartment" name="department_id" defaultValue={department?.id ?? ''} required disabled={pending || !department}>
+                  {!departments.length && <option value="">请先新建学院</option>}
+                  {departments.map(d => <option value={d.id} key={d.id}>{d.name}</option>)}
+                </select>
+              </label>}
+              {personal && <label>{newRole === 'teacher' ? '教师姓名' : '匿名学号'}
+                <input id="newBinding" key={newRole} name="binding" required disabled={pending || !campus}
+                  placeholder={newRole === 'teacher' ? '与课表完全一致' : '保留开头的 0'} autoComplete="off" />
+              </label>}
+              <button id="createUser" disabled={pending || !campus || (newScoped && !department)}><Plus />添加账号</button>
             </form>
-            <p>排课员可以修改本校各学院的课表。只读账号可查看和导出课表。</p>
+            <p>{newScoped ? '学院账号仅查看本院课表和名册。设置学院教务后，新申请需本院初审。停用全部教务账号后，仍须安排同院账号接替。' :
+              '排课员负责全校排课、终审和代课结算。只读可查看全校名册。师生请使用个人账号。'}</p>
             <ul>{users.filter(u => u.school_id === campus?.id).map(u => (
-              <Member key={u.username + ':' + u.role} user={u} pending={pending} change={role => run(async () => {
+              <Member key={u.username + ':' + u.role + ':' + u.enabled} user={u} pending={pending}
+                scope={departments.find(d => d.id === u.department_id)?.name} toggle={() => run(async () => {
+                  const updated = await session.setDepartmentAccess(u)
+                  setUsers(rows => rows.map(row => row.username === u.username ? updated : row))
+                  setInfo(u.username + (updated.enabled ? ' 已启用。' : ' 已停用，原会话已失效。'))
+                })} change={role => run(async () => {
                 const updated = await session.changeRole(u, role)
                 setUsers(rows => rows.map(row => row.username === u.username ? updated : row))
                 setInfo(u.username + ' 已改为' + roles[role] + '，该账号需重新登录。')
@@ -243,6 +287,11 @@ function Board({ session, selected, onOpen, progress, onLogout }: BoardProps) {
           </section>
         </>}
       </div>
+      {campus && dialog && <Suspense fallback={<p role="status">正在读取…</p>}>
+        {dialog === 'calendar'
+          ? <CalendarDialog session={session} campus={campus} onClose={() => setDialog(undefined)} />
+          : <WorkloadDialog session={session} campus={campus} onClose={() => setDialog(undefined)} />}
+      </Suspense>}
     </div>
   )
 }
@@ -291,6 +340,9 @@ export default function Online({ onOffline }: Offline) {
           setNotice('登录已失效，请重新登录。')
         }
       }} />
+  }
+  if (session.user.role === 'teacher' || session.user.role === 'student') {
+    return <Suspense fallback={<p role="status">正在打开个人课表…</p>}><Portal session={session} onLogout={logout} /></Suspense>
   }
   return <Authenticated session={session} logout={logout} />
 }

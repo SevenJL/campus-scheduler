@@ -49,7 +49,7 @@ function lessonRows(school: School, assignments: Assignments, studentID?: string
   })
 }
 
-function saveCsv(rows: (string | number)[][], filename: string) {
+export function saveCsv(rows: (string | number)[][], filename: string) {
   download('\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'),
     'text/csv;charset=utf-8', filename)
 }
